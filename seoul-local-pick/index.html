@@ -108,26 +108,47 @@ h3{margin:6px 0 6px;font-size:19px;line-height:1.35;font-weight:800;letter-spaci
 .gbtn{display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border:0;border-radius:999px;background:var(--ink);color:#FBF8F6;font-weight:700;font-size:14px;text-decoration:none}
 .alt{font-size:13px;font-weight:600;color:var(--muted);text-underline-offset:3px}
 .cap a{color:var(--ink);font-weight:700;text-underline-offset:3px}
+.wrap{padding-bottom:120px}
+.topr{display:flex;align-items:center;gap:8px}
+.savebtn{white-space:nowrap;border:0;background:rgba(255,255,255,.7);box-shadow:var(--shadow);border-radius:999px;min-height:38px;padding:0 12px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:5px;color:var(--ink)}
+.savebtn[aria-pressed="true"]{background:var(--ink);color:#FBF8F6}
+.savebtn .h{color:var(--c-eat)}
+.ptitle{padding:14px 2px 2px}
+.ptitle h1{max-width:none;font-size:clamp(25px,7vw,36px);margin:0;word-break:keep-all}
+.filters{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.sel{position:relative;display:inline-flex}
+.sel select{appearance:none;-webkit-appearance:none;border:0;border-radius:999px;font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 34px 0 16px;background:rgba(255,255,255,.85);color:var(--ink);box-shadow:var(--shadow);cursor:pointer}
+.sel::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;margin-top:-6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);pointer-events:none;color:var(--ink)}
+.sel.on select{background:var(--ink);color:#FBF8F6}
+.sel.on::after{color:#FBF8F6}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:656px;z-index:20;display:flex;justify-content:space-around;align-items:stretch;padding:6px;border-radius:26px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(27,31,59,.16)}
+.tab{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:20px;font-size:11px;font-weight:700;color:#8A8EA6;min-height:56px;white-space:nowrap}
+.tab .ic{font-size:21px;line-height:1.2}
+.tab[aria-pressed="true"]{color:var(--cc);background:rgba(27,31,59,.05)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div class="brand">로컬픽<small>LOCAL PICK</small></div>
-    <div class="lang" role="group" aria-label="Language">
-      <button type="button" id="lang-ko" aria-pressed="true">한국어</button>
-      <button type="button" id="lang-en" aria-pressed="false">EN</button>
+    <div class="topr">
+      <button type="button" class="savebtn" id="savebtn" data-cat="saved" aria-pressed="false"></button>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" id="lang-ko" aria-pressed="true">한국어</button>
+        <button type="button" id="lang-en" aria-pressed="false">EN</button>
+      </div>
     </div>
   </header>
 
-  <section class="hero">
+  <section class="ptitle">
     <h1 id="h1"></h1>
-    <p class="sub" id="sub"></p>
   </section>
 
-  <nav class="cats" id="cats" aria-label="Category"></nav>
-  <div class="chips" id="chips" aria-label="Neighborhood"></div>
-  <div class="chips foods" id="foods" aria-label="Food type"></div>
+  <div class="filters" id="filters">
+    <label class="sel" id="area-wrap"><span class="vh" id="area-lab"></span><select id="area-sel"></select></label>
+    <label class="sel" id="food-wrap"><span class="vh" id="food-lab"></span><select id="food-sel"></select></label>
+  </div>
 
   <section class="mapwrap" id="mapwrap">
     <div class="mapbox" id="mapbox"></div>
@@ -139,6 +160,7 @@ h3{margin:6px 0 6px;font-size:19px;line-height:1.35;font-weight:800;letter-spaci
   <main class="list" id="list"></main>
   <p class="foot" id="foot"></p>
 </div>
+<nav class="tabbar" id="cats" aria-label="Category"></nav>
 
 <script>
 var UI = {
@@ -146,6 +168,8 @@ var UI = {
     h1: "한국인이 진짜 가는 곳",
     sub: "서울의 맛집, 할 것, 편의점과 올리브영 추천을 지도에서 찾아보세요.",
     cats: { eat: "맛집", do: "할 것", shop: "쇼핑", cvs: "편의점", oy: "올리브영", rank: "랭킹", saved: "저장" },
+    titles: { eat: "한국인이 진짜 가는 맛집", do: "한국인이 진짜 노는 곳", shop: "한국인이 진짜 가는 쇼핑", cvs: "한국인이 편의점에서 사는 것", oy: "한국인이 올리브영에서 사는 것", rank: "출처 있는 랭킹", saved: "내가 저장한 곳" },
+    tabs: { eat: "맛집", do: "할 것", shop: "쇼핑", cvs: "편의점", oy: "올리브영", rank: "랭킹" }, areaLab: "동네", foodLab: "음식 종류",
     pv: "사진·후기 보기", pvc: "닫기", foodAll: "전체 음식", src: "출처", asof: "기준", kRank: "순위", kList: "선정 목록 (순위 아님)", noRank: "공식 순위를 찾지 못했어요", fnote: "음식 종류를 고르면 해당하는 곳만 보여요.",
     notes: {
       eat: "지도의 번호와 아래 카드의 번호가 같아요. 동네 원을 누르면 확대돼요.",
@@ -166,6 +190,8 @@ var UI = {
     h1: "Where Koreans actually go",
     sub: "Find Seoul eats, things to do, and convenience-store and Olive Young picks on the map.",
     cats: { eat: "Eat", do: "Do", shop: "Shop", cvs: "Convenience", oy: "Olive Young", rank: "Rankings", saved: "Saved" },
+    titles: { eat: "Where Koreans actually eat", do: "Where Koreans actually hang out", shop: "Where Koreans actually shop", cvs: "What Koreans buy at convenience stores", oy: "What Koreans buy at Olive Young", rank: "Rankings with sources", saved: "Your saved places" },
+    tabs: { eat: "Eat", do: "Do", shop: "Shop", cvs: "Store", oy: "Olive Y.", rank: "Ranks" }, areaLab: "Neighborhood", foodLab: "Food type",
     pv: "Photos & reviews", pvc: "Close", foodAll: "All food", src: "Source", asof: "As of", kRank: "Ranking", kList: "Curated list (not a ranking)", noRank: "No official ranking found", fnote: "Pick a food type to filter.",
     notes: {
       eat: "Pin numbers match the card numbers below. Tap a neighborhood circle to zoom in.",
@@ -585,8 +611,7 @@ function render() {
   var L = UI[state.lang];
   document.documentElement.lang = state.lang;
   document.title = state.lang === "ko" ? "서울 로컬픽" : "Seoul Local Pick";
-  document.getElementById("h1").textContent = L.h1;
-  document.getElementById("sub").textContent = L.sub;
+  document.getElementById("h1").textContent = L.titles[state.cat];
   document.getElementById("foot").textContent = L.foot;
   document.getElementById("cap").textContent = L.cap;
   var gq = (isGeo() && state.area !== "all") ? AREA_GQ[state.area] : null;
@@ -596,30 +621,34 @@ function render() {
   document.getElementById("lang-ko").setAttribute("aria-pressed", state.lang === "ko");
   document.getElementById("lang-en").setAttribute("aria-pressed", state.lang === "en");
 
-  document.getElementById("cats").innerHTML = CAT_ORDER.map(function (c, idx) {
-    var badge = c === "saved" ? "♥" : String(idx + 1);
-    var cnt = c === "saved" ? " <span class=\"cnt\">" + state.saved.length + "</span>" : "";
-    return "<button type=\"button\" class=\"cat\" data-cat=\"" + c + "\" style=\"--cc:" + catColor(c) + "\" aria-pressed=\"" + (state.cat === c) + "\">" +
-      "<span class=\"num\">" + badge + "</span>" + esc(L.cats[c]) + cnt + "</button>";
+  var ICON = { eat: "🍜", "do": "🎤", shop: "🛍️", cvs: "🏪", oy: "💄", rank: "🏆" };
+  document.getElementById("cats").innerHTML = CAT_ORDER.filter(function (c) { return c !== "saved"; }).map(function (c) {
+    return "<button type=\"button\" class=\"tab\" data-cat=\"" + c + "\" style=\"--cc:" + catColor(c) + "\" aria-pressed=\"" + (state.cat === c) + "\"><span class=\"ic\" aria-hidden=\"true\">" + ICON[c] + "</span>" + esc(L.tabs[c]) + "</button>";
   }).join("");
+  var sb = document.getElementById("savebtn");
+  sb.setAttribute("aria-pressed", state.cat === "saved");
+  sb.innerHTML = "<span class=\"h\" aria-hidden=\"true\">♥</span>" + esc(L.cats.saved) + " " + state.saved.length;
 
-  var chips = document.getElementById("chips");
-  chips.hidden = !isGeo();
+  var areaWrap = document.getElementById("area-wrap"), foodWrap = document.getElementById("food-wrap");
+  document.getElementById("area-lab").textContent = L.areaLab;
+  document.getElementById("food-lab").textContent = L.foodLab;
+  areaWrap.hidden = !isGeo();
   if (isGeo()) {
-    chips.innerHTML = AREAS.filter(function (a) {
+    document.getElementById("area-sel").innerHTML = AREAS.filter(function (a) {
       return a.id === "all" || a.id === state.area || DATA.some(function (i) { return i.cat === state.cat && i.area === a.id && (state.cat !== "eat" || state.food === "all" || i.f === state.food); });
     }).map(function (a) {
-      return "<button type=\"button\" class=\"chip\" data-area=\"" + a.id + "\" aria-pressed=\"" + (state.area === a.id) + "\">" + esc(a[state.lang]) + "</button>";
+      return "<option value=\"" + a.id + "\"" + (state.area === a.id ? " selected" : "") + ">📍 " + esc(a.id === "all" ? (state.lang === "ko" ? "전체 동네" : "All areas") : a[state.lang]) + "</option>";
     }).join("");
+    areaWrap.classList.toggle("on", state.area !== "all");
   }
-
-  var foods = document.getElementById("foods");
-  foods.hidden = state.cat !== "eat";
+  foodWrap.hidden = state.cat !== "eat";
   if (state.cat === "eat") {
-    foods.innerHTML = FOODS.map(function (f) {
-      return "<button type=\"button\" class=\"chip\" data-food=\"" + f.id + "\" aria-pressed=\"" + (state.food === f.id) + "\">" + esc(f[state.lang]) + "</button>";
+    document.getElementById("food-sel").innerHTML = FOODS.map(function (f) {
+      return "<option value=\"" + f.id + "\"" + (state.food === f.id ? " selected" : "") + ">🍽 " + esc(f[state.lang]) + "</option>";
     }).join("");
+    foodWrap.classList.toggle("on", state.food !== "all");
   }
+  document.getElementById("filters").hidden = areaWrap.hidden && foodWrap.hidden;
 
   if (state.cat === "rank") { renderRanks(L); return; }
   var items = visible();
@@ -756,7 +785,7 @@ document.addEventListener("click", function (e) {
   if (!b) return;
   if (b.id === "lang-ko") { setLang("ko"); return; }
   if (b.id === "lang-en") { setLang("en"); return; }
-  if (b.dataset.cat) { state.cat = b.dataset.cat; state.sel = null; render(); return; }
+  if (b.dataset.cat) { state.cat = (b.dataset.cat === "saved" && state.cat === "saved") ? "eat" : b.dataset.cat; state.sel = null; state.area = "all"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (b.dataset.emb) { state.emb = state.emb === b.dataset.emb ? null : b.dataset.emb; render(); return; }
   if (b.dataset.food) { state.food = b.dataset.food; state.area = "all"; state.sel = null; render(); return; }
   if (b.dataset.area) { state.area = b.dataset.area; state.sel = null; render(); return; }
@@ -766,6 +795,10 @@ document.addEventListener("click", function (e) {
     if (k > -1) state.saved.splice(k, 1); else state.saved.push(b.dataset.id);
     persist(); render();
   }
+});
+document.addEventListener("change", function (e) {
+  if (e.target.id === "area-sel") { state.area = e.target.value; state.sel = null; render(); }
+  if (e.target.id === "food-sel") { state.food = e.target.value; state.area = "all"; state.sel = null; render(); }
 });
 document.addEventListener("keydown", function (e) {
   if (e.key !== "Enter" && e.key !== " ") return;
