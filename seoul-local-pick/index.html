@@ -629,7 +629,7 @@ function loadTour() {
   if (TOUR[k] || !(state.cat === "eat" || state.cat === "do" || state.cat === "shop")) return;
   TOUR[k] = "loading";
   fetch("data/" + k + ".json").then(function (r) { if (!r.ok) throw 0; return r.json(); })
-    .then(function (rows) { TOUR[k] = rows; render(); })
+    .then(function (rows) { rows.sort(function (x, y) { return (y.img ? 1 : 0) - (x.img ? 1 : 0); }); TOUR[k] = rows; render(); })
     .catch(function () { TOUR[k] = []; });
 }
 function km(a, b) {
