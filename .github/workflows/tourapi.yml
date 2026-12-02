@@ -1,0 +1,26 @@
+name: TourAPI data refresh
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 18 1 * *"   # 1st of each month, 03:17 KST
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch Seoul places
+        env:
+          TOURAPI_KEY: ${{ secrets.TOURAPI_KEY }}
+        run: python seoul-local-pick/scripts/fetch_tourapi.py
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add seoul-local-pick/data
+          git diff --cached --quiet || git commit -m "TourAPI 데이터 갱신"
+          git push

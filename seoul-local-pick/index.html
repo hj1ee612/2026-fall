@@ -122,6 +122,20 @@ h3{margin:6px 0 6px;font-size:19px;line-height:1.35;font-weight:800;letter-spaci
 .sel.on select{background:var(--ink);color:#FBF8F6}
 .sel.on::after{color:#FBF8F6}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.nearbtn{border:0;border-radius:999px;min-height:40px;padding:0 16px;font-size:14px;font-weight:700;background:rgba(255,255,255,.85);box-shadow:var(--shadow);color:var(--ink)}
+.nearbtn[aria-pressed="true"]{background:linear-gradient(120deg,#6A4CF0,#E8708A);color:#fff}
+.tourh{margin:26px 4px 4px;display:flex;flex-direction:column;gap:2px}
+.tourh h2{margin:0;font-size:19px;font-weight:900;letter-spacing:-.02em}
+.tourh p{margin:0;font-size:13px;color:var(--muted)}
+.tcard{display:flex;gap:14px;align-items:flex-start;background:var(--card);border-radius:20px;padding:12px;box-shadow:var(--shadow)}
+.tcard img,.tcard .noimg{flex:none;width:92px;height:92px;border-radius:14px;object-fit:cover;background:linear-gradient(135deg,#FFE6EC,#D9ECFF)}
+.tcard .tb{min-width:0;flex:1}
+.tcard h3{font-size:16px;margin:2px 0 2px}
+.tcard .ad{margin:0;font-size:12.5px;color:var(--muted)}
+.tcard .dist{font-size:12px;font-weight:700;color:var(--c-do)}
+.tcard .openrow{margin-top:8px}
+.tcard .gbtn{min-height:34px;padding:0 14px;font-size:13px}
+.morebtn{border:0;border-radius:999px;min-height:46px;font-weight:700;background:var(--ink);color:#FBF8F6;font-size:15px}
 .tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:656px;z-index:20;display:flex;justify-content:space-around;align-items:stretch;padding:6px;border-radius:26px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(27,31,59,.16)}
 .tab{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:20px;font-size:11px;font-weight:700;color:#8A8EA6;min-height:56px;white-space:nowrap}
 .tab .ic{font-size:21px;line-height:1.2}
@@ -147,6 +161,7 @@ h3{margin:6px 0 6px;font-size:19px;line-height:1.35;font-weight:800;letter-spaci
 
   <div class="filters" id="filters">
     <label class="sel" id="area-wrap"><span class="vh" id="area-lab"></span><select id="area-sel"></select></label>
+    <button type="button" class="nearbtn" id="nearbtn"></button>
     <label class="sel" id="food-wrap"><span class="vh" id="food-lab"></span><select id="food-sel"></select></label>
   </div>
 
@@ -169,7 +184,7 @@ var UI = {
     sub: "서울의 맛집, 할 것, 편의점과 올리브영 추천을 지도에서 찾아보세요.",
     cats: { eat: "맛집", do: "할 것", shop: "쇼핑", cvs: "편의점", oy: "올리브영", rank: "랭킹", saved: "저장" },
     titles: { eat: "한국인이 진짜 가는 맛집", do: "한국인이 진짜 노는 곳", shop: "한국인이 진짜 가는 쇼핑", cvs: "한국인이 편의점에서 사는 것", oy: "한국인이 올리브영에서 사는 것", rank: "출처 있는 랭킹", saved: "내가 저장한 곳" },
-    tabs: { eat: "맛집", do: "할 것", shop: "쇼핑", cvs: "편의점", oy: "올리브영", rank: "랭킹" }, areaLab: "동네", foodLab: "음식 종류",
+    tabs: { eat: "맛집", do: "할 것", shop: "쇼핑", cvs: "편의점", oy: "올리브영", rank: "랭킹" }, areaLab: "동네", foodLab: "음식 종류", near: "내 주변", nearOn: "내 주변 순", tourH: "관광공사 공식 데이터", tourSub: "한국관광공사가 공개한 서울 장소예요. 로컬 큐레이션이 아니라 공식 관광 정보예요.", more: "더 보기", away: "떨어짐", locFail: "위치를 가져오지 못했어요. 브라우저의 위치 권한을 확인해 주세요.", tourSrc: "출처: 한국관광공사 TourAPI",
     pv: "사진·후기 보기", pvc: "닫기", foodAll: "전체 음식", src: "출처", asof: "기준", kRank: "순위", kList: "선정 목록 (순위 아님)", noRank: "공식 순위를 찾지 못했어요", fnote: "음식 종류를 고르면 해당하는 곳만 보여요.",
     notes: {
       eat: "지도의 번호와 아래 카드의 번호가 같아요. 동네 원을 누르면 확대돼요.",
@@ -191,7 +206,7 @@ var UI = {
     sub: "Find Seoul eats, things to do, and convenience-store and Olive Young picks on the map.",
     cats: { eat: "Eat", do: "Do", shop: "Shop", cvs: "Convenience", oy: "Olive Young", rank: "Rankings", saved: "Saved" },
     titles: { eat: "Where Koreans actually eat", do: "Where Koreans actually hang out", shop: "Where Koreans actually shop", cvs: "What Koreans buy at convenience stores", oy: "What Koreans buy at Olive Young", rank: "Rankings with sources", saved: "Your saved places" },
-    tabs: { eat: "Eat", do: "Do", shop: "Shop", cvs: "Store", oy: "Olive Y.", rank: "Ranks" }, areaLab: "Neighborhood", foodLab: "Food type",
+    tabs: { eat: "Eat", do: "Do", shop: "Shop", cvs: "Store", oy: "Olive Y.", rank: "Ranks" }, areaLab: "Neighborhood", foodLab: "Food type", near: "Near me", nearOn: "Nearest first", tourH: "Official tourism data", tourSub: "Seoul places published by the Korea Tourism Organization. Official tourism info, not local curation.", more: "Show more", away: "away", locFail: "Could not get your location. Check the browser location permission.", tourSrc: "Source: Korea Tourism Organization TourAPI",
     pv: "Photos & reviews", pvc: "Close", foodAll: "All food", src: "Source", asof: "As of", kRank: "Ranking", kList: "Curated list (not a ranking)", noRank: "No official ranking found", fnote: "Pick a food type to filter.",
     notes: {
       eat: "Pin numbers match the card numbers below. Tap a neighborhood circle to zoom in.",
@@ -529,7 +544,7 @@ var RANKS = [
 ];
 
 var CAT_ORDER = ["eat", "do", "shop", "cvs", "oy", "rank", "saved"];
-var state = { lang: "ko", cat: "eat", area: "all", food: "all", emb: null, sel: null, saved: [] };
+var state = { lang: "ko", cat: "eat", area: "all", food: "all", emb: null, sel: null, more: 20, me: null, saved: [] };
 
 try {
   var sl = localStorage.getItem("lp-lang");
@@ -607,6 +622,55 @@ function mapHTML(items) {
   return s + "</svg>";
 }
 
+var TOUR = {};
+function tourKey() { return state.lang + "_" + state.cat; }
+function loadTour() {
+  var k = tourKey();
+  if (TOUR[k] || !(state.cat === "eat" || state.cat === "do" || state.cat === "shop")) return;
+  TOUR[k] = "loading";
+  fetch("data/" + k + ".json").then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (rows) { TOUR[k] = rows; render(); })
+    .catch(function () { TOUR[k] = []; });
+}
+function km(a, b) {
+  var R = 6371, dLat = (b[0] - a[0]) * Math.PI / 180, dLng = (b[1] - a[1]) * Math.PI / 180;
+  var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a[0] * Math.PI / 180) * Math.cos(b[0] * Math.PI / 180) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+function tourList() {
+  var rows = TOUR[tourKey()];
+  if (!Array.isArray(rows) || !rows.length) return [];
+  if (state.cat === "eat" && state.food !== "all") return [];
+  var out = rows;
+  if (state.area !== "all" && VIEW[state.area]) {
+    var c = VIEW[state.area].c;
+    out = out.filter(function (r) { return km(c, r.p) < 1.6; });
+  }
+  if (state.me) {
+    out = out.map(function (r) { return { r: r, d: km(state.me, r.p) }; }).sort(function (x, y) { return x.d - y.d; }).map(function (o) { o.r._d = o.d; return o.r; });
+  }
+  return out;
+}
+function fmtDist(d) { return d < 1 ? Math.round(d * 1000) + "m" : d.toFixed(1) + "km"; }
+function tourHTML(L, rows) {
+  if (!rows.length) return "";
+  var ko = state.lang === "ko";
+  var shown = rows.slice(0, state.more);
+  var h = "<div class=\"tourh\"><h2>" + esc(L.tourH) + " · " + rows.length.toLocaleString() + "</h2><p>" + esc(L.tourSub) + "</p></div>";
+  h += shown.map(function (r) {
+    var q = encodeURIComponent(r.n + " " + (ko ? "서울" : "Seoul"));
+    var img = r.img ? "<img loading=\"lazy\" src=\"" + esc(r.img) + "\" alt=\"\">" : "<div class=\"noimg\"></div>";
+    var dist = (state.me && r._d != null) ? "<span class=\"dist\">📍 " + fmtDist(r._d) + " " + esc(L.away) + "</span>" : "";
+    return "<article class=\"tcard\" style=\"--cc:" + catColor(state.cat) + "\">" + img + "<div class=\"tb\">" + dist +
+      "<h3>" + esc(r.n) + "</h3><p class=\"ad\">" + esc(r.a) + "</p>" +
+      "<div class=\"openrow\"><a class=\"gbtn\" href=\"https://www.google.com/maps/search/?api=1&amp;query=" + q + "\" target=\"_blank\" rel=\"noopener\">" + esc(L.openGoogle) + "</a>" +
+      "<a class=\"alt\" href=\"https://map.naver.com/p/search/" + encodeURIComponent(r.n) + "\" target=\"_blank\" rel=\"noopener\">" + esc(L.naver) + "</a></div></div></article>";
+  }).join("");
+  if (rows.length > state.more) h += "<button type=\"button\" class=\"morebtn\" id=\"morebtn\">" + esc(L.more) + " (" + (rows.length - state.more).toLocaleString() + ")</button>";
+  h += "<p class=\"cap\">" + esc(L.tourSrc) + "</p>";
+  return h;
+}
+
 function render() {
   var L = UI[state.lang];
   document.documentElement.lang = state.lang;
@@ -648,7 +712,14 @@ function render() {
     }).join("");
     foodWrap.classList.toggle("on", state.food !== "all");
   }
-  document.getElementById("filters").hidden = areaWrap.hidden && foodWrap.hidden;
+  var nb = document.getElementById("nearbtn");
+  nb.hidden = !isGeo();
+  nb.setAttribute("aria-pressed", !!state.me);
+  nb.textContent = "🧭 " + (state.me ? L.nearOn : L.near);
+  document.getElementById("filters").hidden = areaWrap.hidden && foodWrap.hidden && nb.hidden;
+  loadTour();
+  var TL = isGeo() ? tourList() : [];
+  GM.tour = TL.slice(0, state.more);
 
   if (state.cat === "rank") { renderRanks(L); return; }
   var items = visible();
@@ -664,7 +735,7 @@ function render() {
 
   var list = document.getElementById("list");
   if (!items.length) {
-    list.innerHTML = "<p class=\"empty\">" + esc(L.empty) + "</p>";
+    list.innerHTML = (TL.length ? "" : "<p class=\"empty\">" + esc(L.empty) + "</p>") + tourHTML(L, TL);
     return;
   }
   var tail = state.cat === "eat" ? ctCard(state.lang === "ko") : "";
@@ -685,7 +756,7 @@ function render() {
       "<p class=\"desc\">" + esc(t[2]) + "</p>" +
       "<p class=\"tip\"><b>" + esc(L.memo) + "</b>" + esc(t[3]) + "</p>" + links +
       "</article>";
-  }).join("") + tail;
+  }).join("") + tourHTML(L, TL) + tail;
 }
 
 function ctCard(ko) {
@@ -747,9 +818,16 @@ function drawGoogle(items) {
     b.extend(pos);
     if (on) sel = pos;
   });
+  (GM.tour || []).forEach(function (r) {
+    var mk = new google.maps.Marker({ map: GM.map, position: { lat: r.p[0], lng: r.p[1] }, zIndex: 1, title: r.n,
+      icon: { path: google.maps.SymbolPath.CIRCLE, scale: 6, fillColor: GCOL[state.cat] || "#6A4CF0", fillOpacity: .55, strokeColor: "#fff", strokeWeight: 1.5 } });
+    GM.markers.push(mk);
+    if (state.me || state.area !== "all") b.extend({ lat: r.p[0], lng: r.p[1] });
+  });
+  if (state.me) b.extend({ lat: state.me[0], lng: state.me[1] });
   if (sel) { GM.map.panTo(sel); return; }
-  if (items.length === 1) { GM.map.setCenter({ lat: items[0].p[0], lng: items[0].p[1] }); GM.map.setZoom(15); }
-  else if (items.length) {
+  if (items.length === 1 && !(GM.tour || []).length) { GM.map.setCenter({ lat: items[0].p[0], lng: items[0].p[1] }); GM.map.setZoom(15); }
+  else if (items.length || (GM.tour || []).length) {
     GM.map.fitBounds(b, 40);
     google.maps.event.addListenerOnce(GM.map, "idle", function () { if (GM.map.getZoom() > 16) GM.map.setZoom(16); });
   }
@@ -783,9 +861,17 @@ document.addEventListener("click", function (e) {
   if (bb) { state.area = bb.getAttribute("data-bubble"); state.sel = null; render(); return; }
   var b = e.target.closest("button");
   if (!b) return;
+  if (b.id === "morebtn") { state.more += 30; render(); return; }
+  if (b.id === "nearbtn") {
+    if (state.me) { state.me = null; render(); return; }
+    if (!navigator.geolocation) { alert(UI[state.lang].locFail); return; }
+    navigator.geolocation.getCurrentPosition(function (pos) { state.me = [pos.coords.latitude, pos.coords.longitude]; state.area = "all"; state.more = 20; render(); },
+      function () { alert(UI[state.lang].locFail); }, { enableHighAccuracy: false, timeout: 10000 });
+    return;
+  }
   if (b.id === "lang-ko") { setLang("ko"); return; }
   if (b.id === "lang-en") { setLang("en"); return; }
-  if (b.dataset.cat) { state.cat = (b.dataset.cat === "saved" && state.cat === "saved") ? "eat" : b.dataset.cat; state.sel = null; state.area = "all"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (b.dataset.cat) { state.cat = (b.dataset.cat === "saved" && state.cat === "saved") ? "eat" : b.dataset.cat; state.sel = null; state.area = "all"; state.more = 20; render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (b.dataset.emb) { state.emb = state.emb === b.dataset.emb ? null : b.dataset.emb; render(); return; }
   if (b.dataset.food) { state.food = b.dataset.food; state.area = "all"; state.sel = null; render(); return; }
   if (b.dataset.area) { state.area = b.dataset.area; state.sel = null; render(); return; }
@@ -797,7 +883,7 @@ document.addEventListener("click", function (e) {
   }
 });
 document.addEventListener("change", function (e) {
-  if (e.target.id === "area-sel") { state.area = e.target.value; state.sel = null; render(); }
+  if (e.target.id === "area-sel") { state.area = e.target.value; state.sel = null; state.more = 20; state.me = null; render(); }
   if (e.target.id === "food-sel") { state.food = e.target.value; state.area = "all"; state.sel = null; render(); }
 });
 document.addEventListener("keydown", function (e) {
