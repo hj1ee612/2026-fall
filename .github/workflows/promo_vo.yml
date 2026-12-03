@@ -1,0 +1,21 @@
+name: Local Pick promo voice-over
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  vo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install edge-tts
+      - run: python seoul-local-pick/promo/make_vo.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add seoul-local-pick/promo/vo
+          git diff --cached --quiet || git commit -m "프로모 영상 내레이션 생성"
+          git pull --rebase && git push
