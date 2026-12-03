@@ -21,9 +21,12 @@ def strip(s): return re.sub(r"<[^>]+>", "", s or "")
 
 # 1) product images
 picks = json.loads(re.search(r"^var PICKS = (\[.*\]);$", src, re.M).group(1))
+REJECT = set(json.loads((ROOT / "scripts" / "naver_img_reject.json").read_text(encoding="utf-8")))  # wrong photos found by eye
 img = {}
 for r in picks:
     key = r[0] + "|" + r[4]
+    if key in REJECT:
+        continue
     q = re.sub(r"\s*\(.*?\)", "", r[4]).strip()
     try:
         items = call("/search/v1/image", query=q, display=10, sort="sim", filter="medium").get("items", [])
