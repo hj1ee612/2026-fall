@@ -562,7 +562,7 @@ function gpPump() {
   }
 }
 var GPIO = ("IntersectionObserver" in window) ? new IntersectionObserver(function (ents) {
-  ents.forEach(function (en) { if (en.isIntersecting) { GPIO.unobserve(en.target); en.target.removeAttribute("data-gp-lazy"); gpScan(); } });
+  ents.forEach(function (en) { if (en.isIntersecting) { GPIO.unobserve(en.target); var g = en.target.querySelector("[data-gp-lazy]"); if (g) g.removeAttribute("data-gp-lazy"); gpScan(); } });
 }, { rootMargin: "200px" }) : null;
 function gpBudget() { /* at most 120 lazy lookups per visitor per day */
   try { var d = new Date().toISOString().slice(0, 10), o = JSON.parse(localStorage.getItem("lp-gpb") || "{}"); if (o.d !== d) o = { d: d, n: 0 }; if (o.n >= 120) return false; o.n++; localStorage.setItem("lp-gpb", JSON.stringify(o)); } catch (e) {}
@@ -570,7 +570,7 @@ function gpBudget() { /* at most 120 lazy lookups per visitor per day */
 }
 function gpScan() {
   document.querySelectorAll("[data-gp-q]").forEach(function (el) {
-    if (el.getAttribute("data-gp-lazy")) { var k0 = el.getAttribute("data-gp"); if (GP[k0]) { if (typeof GP[k0] === "object") gpPaint(k0); return; } if (GPIO && !el._obs) { el._obs = 1; GPIO.observe(el); } return; }
+    if (el.getAttribute("data-gp-lazy")) { var k0 = el.getAttribute("data-gp"); if (GP[k0]) { if (typeof GP[k0] === "object") gpPaint(k0); return; } var card = el.closest("article") || el; if (GPIO && !card._obs) { card._obs = 1; GPIO.observe(card); } return; }
     var k = el.getAttribute("data-gp");
     if (GP[k]) { if (typeof GP[k] === "object") gpPaint(k); return; }
     var ll = el.getAttribute("data-gp-p");
