@@ -1148,7 +1148,7 @@ function drawGoogle(items) {
   }
   (GM.tour || []).forEach(function (r) {
     if (r.id === state.tsel) sel = { lat: r.p[0], lng: r.p[1] };
-    if ((state.me && r._d != null && r._d < 2) || !state.me) b.extend({ lat: r.p[0], lng: r.p[1] });
+    if ((state.me && r._d != null && r._d < 2) || (!state.me && state.area !== "all")) b.extend({ lat: r.p[0], lng: r.p[1] });
   });
   if (sel && state.tsel) GM.markers.push(new google.maps.Marker({ map: GM.map, position: sel, zIndex: 999, title: "",
     icon: { path: google.maps.SymbolPath.CIRCLE, scale: 11, fillColor: GCOL[state.cat] || "#6A4CF0", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2 } }));
