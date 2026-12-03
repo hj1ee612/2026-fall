@@ -166,6 +166,8 @@ h3{margin:6px 0 6px;font-size:19px;line-height:1.35;font-weight:800;letter-spaci
 .storelinks{margin:0 2px 12px;flex-wrap:wrap}.slab{margin:12px 0 4px;font-size:13px;font-weight:800}
 .psep{margin:16px 4px 8px;font-size:13px;font-weight:800;color:var(--muted)}
 .gblog{margin:0 0 4px;font-size:12.5px;font-weight:700}.gblog a{color:#03A94D;text-decoration:none}
+.tcard .noimg{overflow:hidden}
+.noimg img{width:100%;height:100%;object-fit:cover;display:block}
 .grate{margin:2px 0 3px;font-size:12.5px;color:var(--ink,#1B1F3B)}.grate:empty{display:none}.grate b{color:#E8A400}.gopen{color:#169C79;font-weight:700}.gclosed{color:#C0392B;font-weight:700}.gsrc{font-size:10.5px;color:#9a9aa8}
 .tcard{cursor:pointer}
 .tcard.sel{box-shadow:0 0 0 2.5px var(--cc),var(--shadow)}
@@ -559,11 +561,20 @@ function gpPump() {
     })(job[0], job[1], job[2]);
   }
 }
+var GPIO = ("IntersectionObserver" in window) ? new IntersectionObserver(function (ents) {
+  ents.forEach(function (en) { if (en.isIntersecting) { GPIO.unobserve(en.target); en.target.removeAttribute("data-gp-lazy"); gpScan(); } });
+}, { rootMargin: "200px" }) : null;
+function gpBudget() { /* at most 120 lazy lookups per visitor per day */
+  try { var d = new Date().toISOString().slice(0, 10), o = JSON.parse(localStorage.getItem("lp-gpb") || "{}"); if (o.d !== d) o = { d: d, n: 0 }; if (o.n >= 120) return false; o.n++; localStorage.setItem("lp-gpb", JSON.stringify(o)); } catch (e) {}
+  return true;
+}
 function gpScan() {
   document.querySelectorAll("[data-gp-q]").forEach(function (el) {
+    if (el.getAttribute("data-gp-lazy")) { var k0 = el.getAttribute("data-gp"); if (GP[k0]) { if (typeof GP[k0] === "object") gpPaint(k0); return; } if (GPIO && !el._obs) { el._obs = 1; GPIO.observe(el); } return; }
     var k = el.getAttribute("data-gp");
     if (GP[k]) { if (typeof GP[k] === "object") gpPaint(k); return; }
     var ll = el.getAttribute("data-gp-p");
+    if (el.getAttribute("data-gp-th") && el.getAttribute("data-gp-th").indexOf("ti-") === 0 && !gpBudget()) return;
     gpFetch(k, el.getAttribute("data-gp-q"), ll ? ll.split(",").map(Number) : null);
   });
 }
@@ -805,10 +816,11 @@ function tourHTML(L, rows) {
   var h = "";
   h += shown.map(function (r) {
     var q = encodeURIComponent(r.n + " " + (ko ? "서울" : "Seoul"));
-    var img = r.img ? "<img loading=\"lazy\" src=\"" + esc(r.img) + "\" alt=\"\">" : "<div class=\"noimg\"></div>";
+    var img = r.img ? "<img loading=\"lazy\" src=\"" + esc(r.img) + "\" alt=\"\">" : "<div class=\"noimg\" id=\"ti-" + r.id + "\"></div>";
+    var gslot = (state.tsel === r.id || !r.img) ? "<p class=\"grate\" data-gp=\"t" + r.id + "\"" + (r.img ? "" : " data-gp-th=\"ti-" + r.id + "\" data-gp-lazy=\"1\"") + " data-gp-q=\"" + esc(r.n.replace(/\s*\(.*\)$/, "") + " " + r.a) + "\" data-gp-p=\"" + r.p.join(",") + "\">" + gpLine("t" + r.id) + "</p>" : "";
     var dist = (state.me && r._d != null) ? "<span class=\"dist\">📍 " + fmtDist(r._d) + " " + esc(L.away) + "</span>" : "";
     return "<article class=\"tcard" + (state.tsel === r.id ? " sel" : "") + "\" id=\"card-t" + r.id + "\" style=\"--cc:" + catColor(state.cat) + "\">" + img + "<div class=\"tb\">" + dist +
-      "<h3>" + esc(r.n) + "</h3>" + (state.tsel === r.id ? "<p class=\"grate\" data-gp=\"t" + r.id + "\" data-gp-q=\"" + esc(r.n.replace(/\s*\(.*\)$/, "") + " " + r.a) + "\" data-gp-p=\"" + r.p.join(",") + "\">" + gpLine("t" + r.id) + "</p>" : "") + "<p class=\"ad\">" + esc(r.a) + "</p>" +
+      "<h3>" + esc(r.n) + "</h3>" + gslot + "<p class=\"ad\">" + esc(r.a) + "</p>" +
       "<div class=\"openrow\"><a class=\"gbtn\" href=\"https://www.google.com/maps/search/?api=1&amp;query=" + q + "\" target=\"_blank\" rel=\"noopener\">" + esc(L.openGoogle) + "</a>" +
       "<a class=\"alt\" href=\"https://map.naver.com/p/search/" + encodeURIComponent(r.n) + "\" target=\"_blank\" rel=\"noopener\">" + esc(L.naver) + "</a></div></div></article>";
   }).join("");
