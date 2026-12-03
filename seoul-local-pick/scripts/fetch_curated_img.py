@@ -29,19 +29,28 @@ def search(kw):
 def tokens(s):
     return [t for t in re.split(r"[\s·()]+", s) if len(t) >= 2 and t not in STOP]
 
+def norm(x):
+    return re.sub(r"[\s·()\-]+", "", x)
+
 out = {}
 for pid, ko, en in pairs:
     found = ""
-    for kw in [ko, " ".join(tokens(ko)[:2]), (tokens(ko) or [ko])[0]]:
-        if not kw: continue
+    tk = tokens(ko)
+    kws = [ko]
+    if len(tk) >= 2: kws.append(" ".join(tk[:2]))
+    if tk and len(tk[0]) >= 4: kws.append(tk[0])
+    for kw in kws:
+        nk = norm(kw)
         for it in search(kw):
             img = it.get("firstimage") or it.get("firstimage2") or ""
             addr = it.get("addr1") or ""
-            title = it.get("title") or ""
-            if not img or not addr.startswith("서울"): continue
-            if any(t in title for t in tokens(ko)) or any(t in title for t in tokens(kw)):
+            nt = norm(it.get("title") or "")
+            if not img or not addr.startswith("서울") or str(it.get("contenttypeid")) == "32":
+                continue
+            # strict match: the keyword sits inside a title that is not much longer than it
+            if nk in nt and len(nt) <= len(nk) + 4:
                 found = ("https://" + img[7:]) if img.startswith("http://") else img
-                print(pid, ko, "->", title); break
+                print(pid, ko, "->", it.get("title")); break
         if found: break
     if found: out[pid] = found
     else: print(pid, ko, "-> none")
