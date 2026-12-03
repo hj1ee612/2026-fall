@@ -17,6 +17,10 @@ jobs:
         env:
           TOURAPI_KEY: ${{ secrets.TOURAPI_KEY }}
         run: python seoul-local-pick/scripts/fetch_tourapi.py
+      - name: Find photos for hand-picked places
+        env:
+          TOURAPI_KEY: ${{ secrets.TOURAPI_KEY }}
+        run: python seoul-local-pick/scripts/fetch_curated_img.py
       - name: Commit data
         run: |
           git config user.name "github-actions[bot]"

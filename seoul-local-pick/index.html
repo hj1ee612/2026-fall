@@ -11,7 +11,7 @@
 :root{
   --bg:#FBF8F6; --card:rgba(255,255,255,.78); --solid:#FFFFFF; --ink:#1B1F3B; --muted:#5A5F7A; --line:#ECE4EE; --on:#FFFFFF;
   --land:#F6F1F8; --water:#C7DDFF; --waterink:#5B76B8;
-  --c-eat:#E8503F; --c-do:#6A4CF0; --c-cvs:#169C79; --c-oy:#D67A1E; --c-saved:#1B1F3B; --c-shop:#D9407A; --c-rank:#3D63E0;
+  --c-eat:#E8503F; --c-do:#6A4CF0; --c-cvs:#169C79; --c-oy:#D67A1E; --c-saved:#1B1F3B; --c-shop:#0E9DB0; --c-rank:#3D63E0;
   --f-display:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --f-body:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --f-latin:'Space Grotesk','Noto Sans KR',sans-serif;
@@ -146,6 +146,10 @@ h3{margin:6px 0 6px;font-size:19px;line-height:1.35;font-weight:800;letter-spaci
 .tcard .memo{margin:6px 0 0;font-size:12.5px;color:var(--c-do);font-weight:600}
 .tcard.sel{box-shadow:0 0 0 2.5px var(--cc),var(--shadow)}
 .tcard .openrow .alt{font-size:12.5px}
+.legend{position:absolute;left:10px;top:10px;z-index:5;display:flex;gap:10px;background:rgba(255,255,255,.92);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;box-shadow:var(--shadow)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.thumbn img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
+.thumbn.ph{padding:0;overflow:hidden}
 .morebtn{border:0;border-radius:999px;min-height:46px;font-weight:700;background:var(--ink);color:#FBF8F6;font-size:15px}
 .tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:656px;z-index:20;display:flex;justify-content:space-around;align-items:stretch;padding:6px;border-radius:26px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(27,31,59,.16)}
 .tab{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:20px;font-size:11px;font-weight:700;color:#8A8EA6;min-height:56px;white-space:nowrap}
@@ -176,7 +180,8 @@ h3{margin:6px 0 6px;font-size:19px;line-height:1.35;font-weight:800;letter-spaci
     <label class="sel" id="food-wrap"><span class="vh" id="food-lab"></span><select id="food-sel"></select></label>
   </div>
 
-  <section class="mapwrap" id="mapwrap">
+  <section class="mapwrap" id="mapwrap" style="position:relative">
+    <div class="legend" id="legend" hidden></div>
     <div class="mapbox" id="mapbox"></div>
     <p class="cap" id="cap"></p>
     <p class="cap" id="maplink" hidden></p>
@@ -555,7 +560,7 @@ var RANKS = [
 ];
 
 var CAT_ORDER = ["eat", "do", "shop", "cvs", "oy", "rank", "saved"];
-var state = { lang: "ko", cat: "eat", area: "all", food: "all", emb: null, sel: null, more: 20, me: null, saved: [] };
+var state = { lang: "ko", cat: "eat", area: "all", food: "all", emb: null, sel: null, tsel: null, more: 20, me: null, saved: [] };
 
 try {
   var sl = localStorage.getItem("lp-lang");
@@ -638,10 +643,16 @@ function mapHTML(items) {
 }
 
 var TOUR = {};
-function tourKey() { return state.lang + "_" + state.cat; }
-function loadTour() {
-  var k = tourKey();
-  if (TOUR[k] || !(state.cat === "eat" || state.cat === "do" || state.cat === "shop")) return;
+function tourKey(cat) { return state.lang + "_" + (cat || state.cat); }
+var CIMG = null;
+function loadCImg() {
+  if (CIMG) return; CIMG = {};
+  fetch("data/curated_img.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (m) { CIMG = m; render(); }).catch(function () {});
+}
+function loadTour(cat) {
+  cat = cat || state.cat;
+  var k = tourKey(cat);
+  if (TOUR[k] || !(cat === "eat" || cat === "do" || cat === "shop")) return;
   TOUR[k] = "loading";
   fetch("data/" + k + ".json").then(function (r) { if (!r.ok) throw 0; return r.json(); })
     .then(function (rows) { rows.sort(function (x, y) { return (y.img ? 1 : 0) - (x.img ? 1 : 0); }); TOUR[k] = rows; render(); })
@@ -652,10 +663,11 @@ function km(a, b) {
   var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a[0] * Math.PI / 180) * Math.cos(b[0] * Math.PI / 180) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
   return 2 * R * Math.asin(Math.sqrt(x));
 }
-function tourList() {
-  var rows = TOUR[tourKey()];
+function tourList(cat) {
+  cat = cat || state.cat;
+  var rows = TOUR[tourKey(cat)];
   if (!Array.isArray(rows) || !rows.length) return [];
-  if (state.cat === "eat" && state.food !== "all") return [];
+  if (cat === state.cat && cat === "eat" && state.food !== "all") return [];
   var out = rows;
   if (state.area !== "all" && VIEW[state.area]) {
     var c = VIEW[state.area].c;
@@ -676,7 +688,7 @@ function tourHTML(L, rows) {
     var q = encodeURIComponent(r.n + " " + (ko ? "서울" : "Seoul"));
     var img = r.img ? "<img loading=\"lazy\" src=\"" + esc(r.img) + "\" alt=\"\">" : "<div class=\"noimg\"></div>";
     var dist = (state.me && r._d != null) ? "<span class=\"dist\">📍 " + fmtDist(r._d) + " " + esc(L.away) + "</span>" : "";
-    return "<article class=\"tcard\" style=\"--cc:" + catColor(state.cat) + "\">" + img + "<div class=\"tb\">" + dist +
+    return "<article class=\"tcard" + (state.tsel === r.id ? " sel" : "") + "\" id=\"card-t" + r.id + "\" style=\"--cc:" + catColor(state.cat) + "\">" + img + "<div class=\"tb\">" + dist +
       "<h3>" + esc(r.n) + "</h3><p class=\"ad\">" + esc(r.a) + "</p>" +
       "<div class=\"openrow\"><a class=\"gbtn\" href=\"https://www.google.com/maps/search/?api=1&amp;query=" + q + "\" target=\"_blank\" rel=\"noopener\">" + esc(L.openGoogle) + "</a>" +
       "<a class=\"alt\" href=\"https://map.naver.com/p/search/" + encodeURIComponent(r.n) + "\" target=\"_blank\" rel=\"noopener\">" + esc(L.naver) + "</a></div></div></article>";
@@ -732,9 +744,21 @@ function render() {
   nb.setAttribute("aria-pressed", !!state.me);
   nb.textContent = "🧭 " + (state.me ? L.nearOn : L.near);
   document.getElementById("filters").hidden = areaWrap.hidden && foodWrap.hidden && nb.hidden;
-  loadTour();
+  loadTour(); loadCImg();
+  if (state.me) { loadTour("eat"); loadTour("do"); loadTour("shop"); }
   var TL = isGeo() ? tourList() : [];
   GM.tour = TL.slice(0, state.more);
+  GM.multi = null;
+  if (state.me && isGeo()) {
+    GM.multi = [];
+    ["eat", "do", "shop"].forEach(function (c) {
+      DATA.filter(function (i) { return i.cat === c && km(state.me, i.p) < 3; }).forEach(function (i) { GM.multi.push({ k: "c", id: i.id, cat: c, p: i.p, n: i[state.lang][0] }); });
+      tourList(c).filter(function (r) { return r._d != null && r._d < 3; }).slice(0, 15).forEach(function (r) { GM.multi.push({ k: "t", id: r.id, cat: c, p: r.p, n: r.n }); });
+    });
+  }
+  var lg = document.getElementById("legend");
+  lg.hidden = !GM.multi;
+  if (GM.multi) lg.innerHTML = ["eat", "do", "shop"].map(function (c) { return "<span><i style=\"background:" + GCOL[c] + "\"></i>" + esc(L.tabs[c]) + "</span>"; }).join("");
 
   if (state.cat === "rank") { renderRanks(L); return; }
   var items = visible();
@@ -768,7 +792,8 @@ function render() {
       var area = areaOf(i.area)[state.lang === "ko" ? "kl" : "el"];
       var EMO = { chicken: "🍗", meat: "🥩", soup: "🍲", noodle: "🍜", snack: "🍢", seafood: "🦐", market: "🧺", cafe: "☕", drink: "🍺" };
       var emo = i.cat === "eat" ? (EMO[i.f] || "🍽️") : i.cat === "do" ? "🎤" : "🛍️";
-      var numb = "<button type=\"button\" class=\"thumbn\" data-loc=\"" + i.id + "\" aria-label=\"" + esc(L.showmap) + "\">" + emo + "</button>";
+      var ph = CIMG && CIMG[i.id];
+      var numb = "<button type=\"button\" class=\"thumbn" + (ph ? " ph" : "") + "\" data-loc=\"" + i.id + "\" aria-label=\"" + esc(L.showmap) + "\">" + (ph ? "<img loading=\"lazy\" src=\"" + esc(ph) + "\" alt=\"\">" : emo) + "</button>";
       var dd = (state.me && i._d != null) ? "<span class=\"dist\">📍 " + fmtDist(i._d) + "</span>" : "";
       return "<article class=\"tcard local" + (i.id === state.sel ? " sel" : "") + "\" id=\"card-" + i.id + "\" style=\"--cc:" + catColor(i.cat) + "\">" + numb +
         "<div class=\"tb\"><div class=\"tline\"><span class=\"badge lp\">" + esc(L.lpBadge) + "</span><span class=\"ad\">" + esc(area) + "</span>" + dd + heart + "</div>" +
@@ -812,7 +837,7 @@ function renderRanks(L) {
 }
 
 var GM = { loaded: false, ready: false, fail: false, map: null, el: null, markers: [], box: false };
-var GCOL = { eat: "#E8503F", "do": "#6A4CF0", shop: "#D9407A" };
+var GCOL = { eat: "#E8503F", "do": "#6A4CF0", shop: "#0E9DB0" };
 function loadGoogle() {
   if (!GMAPS_KEY || GM.loaded) return;
   GM.loaded = true;
@@ -832,6 +857,19 @@ function drawGoogle(items) {
   GM.markers.forEach(function (m) { m.setMap(null); });
   GM.markers = [];
   var b = new google.maps.LatLngBounds(), sel = null;
+  if (GM.multi) {
+    GM.multi.forEach(function (m) {
+      var on = (m.k === "c" && m.id === state.sel) || (m.k === "t" && m.id === state.tsel);
+      var pos = { lat: m.p[0], lng: m.p[1] };
+      var mk = new google.maps.Marker({ map: GM.map, position: pos, zIndex: on ? 999 : (m.k === "c" ? 50 : 10), title: m.n,
+        icon: { path: google.maps.SymbolPath.CIRCLE, scale: on ? 12 : (m.k === "c" ? 9 : 7), fillColor: GCOL[m.cat], fillOpacity: m.cat === state.cat ? 1 : .8, strokeColor: "#fff", strokeWeight: 2 } });
+      mk.addListener("click", function () { focusPlace(m.cat, m.k, m.id); });
+      GM.markers.push(mk);
+      if (km(state.me, m.p) < 1.2) b.extend(pos);
+      if (on) sel = pos;
+    });
+    items = []; GM.tour = [];
+  }
   items.forEach(function (it, idx) {
     var pos = { lat: it.p[0], lng: it.p[1] }, on = it.id === state.sel;
     var mk = new google.maps.Marker({ map: GM.map, position: pos, zIndex: on ? 999 : idx,
@@ -842,8 +880,11 @@ function drawGoogle(items) {
     if (on) sel = pos;
   });
   (GM.tour || []).forEach(function (r) {
-    var mk = new google.maps.Marker({ map: GM.map, position: { lat: r.p[0], lng: r.p[1] }, zIndex: 1, title: r.n,
-      icon: { path: google.maps.SymbolPath.CIRCLE, scale: 6, fillColor: GCOL[state.cat] || "#6A4CF0", fillOpacity: .55, strokeColor: "#fff", strokeWeight: 1.5 } });
+    var on = r.id === state.tsel;
+    var mk = new google.maps.Marker({ map: GM.map, position: { lat: r.p[0], lng: r.p[1] }, zIndex: on ? 999 : 1, title: r.n,
+      icon: { path: google.maps.SymbolPath.CIRCLE, scale: on ? 11 : 7, fillColor: GCOL[state.cat] || "#6A4CF0", fillOpacity: on ? 1 : .7, strokeColor: "#fff", strokeWeight: 1.5 } });
+    mk.addListener("click", function () { focusPlace(state.cat, "t", r.id); });
+    if (on) sel = { lat: r.p[0], lng: r.p[1] };
     GM.markers.push(mk);
     if ((state.me && r._d != null && r._d < 2) || (!state.me && state.area !== "all")) b.extend({ lat: r.p[0], lng: r.p[1] });
   });
@@ -855,6 +896,7 @@ function drawGoogle(items) {
       icon: { path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: "#2F6BFF", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 3 } }));
   }
   if (sel) { GM.map.panTo(sel); return; }
+  if (GM.multi) { if (!GM.multi.length) { GM.map.setCenter({ lat: state.me[0], lng: state.me[1] }); GM.map.setZoom(15); return; } GM.map.fitBounds(b, 40); google.maps.event.addListenerOnce(GM.map, "idle", function () { if (GM.map.getZoom() > 17) GM.map.setZoom(17); }); return; }
   if (items.length === 1 && !(GM.tour || []).length) { GM.map.setCenter({ lat: items[0].p[0], lng: items[0].p[1] }); GM.map.setZoom(15); }
   else if (items.length || (GM.tour || []).length) {
     GM.map.fitBounds(b, 40);
@@ -866,10 +908,25 @@ function scrollToEl(id, block) {
   var el = document.getElementById(id);
   if (el && el.scrollIntoView) { try { el.scrollIntoView({ behavior: "smooth", block: block }); } catch (e) { el.scrollIntoView(); } }
 }
+function focusPlace(cat, kind, id) {
+  if (cat !== state.cat) { state.cat = cat; state.area = "all"; state.food = "all"; state.more = 20; }
+  if (kind === "t") {
+    state.tsel = id; state.sel = null;
+    var idx = tourList(cat).map(function (r) { return r.id; }).indexOf(id);
+    if (idx >= state.more) state.more = idx + 1;
+    render();
+    scrollToEl("card-t" + id, "center");
+  } else {
+    state.sel = id; state.tsel = null;
+    render();
+    scrollToEl("card-" + id, "center");
+  }
+}
+
 function selectItem(id, from) {
   var item = DATA.filter(function (i) { return i.id === id; })[0];
   if (!item) return;
-  state.sel = id;
+  state.sel = id; state.tsel = null;
   render();
   if (from === "pin") scrollToEl("card-" + id, "center");
   else scrollToEl("mapbox", "start");
