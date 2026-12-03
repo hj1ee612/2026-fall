@@ -680,9 +680,42 @@ function loadTour(cat) {
   var k = tourKey(cat);
   if (TOUR[k] || !(cat === "eat" || cat === "do" || cat === "shop")) return;
   TOUR[k] = "loading";
-  fetch("data/" + k + ".json").then(function (r) { if (!r.ok) throw 0; return r.json(); })
-    .then(function (rows) { rows.sort(function (x, y) { return (y.img ? 1 : 0) - (x.img ? 1 : 0); }); TOUR[k] = rows; render(); })
-    .catch(function () { TOUR[k] = []; });
+  function get(u) { return fetch(u).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }); }
+  var jobs = [get("data/" + k + ".json")];
+  /* The English TourAPI has far fewer places than the Korean one, so in English we add the
+     Korean-only places too, with a romanized name, skipping any within 40 m of an English entry. */
+  if (state.lang === "en") jobs.push(get("data/ko_" + cat + ".json"));
+  Promise.all(jobs).then(function (res) {
+    var rows = res[0] || [];
+    if (res[1]) {
+      var extra = res[1].filter(function (r) { return !rows.some(function (e) { return km(e.p, r.p) < 0.04; }); })
+        .map(function (r) { var o = {}; for (var x in r) o[x] = r[x]; o.n = romanize(r.n) + " (" + r.n + ")"; return o; });
+      rows = rows.concat(extra);
+    }
+    rows.sort(function (x, y) { return (y.img ? 1 : 0) - (x.img ? 1 : 0); });
+    TOUR[k] = rows; render();
+  });
+}
+
+/* Revised Romanization of Korean (simplified, syllable by syllable). */
+function romanize(str) {
+  var I = ["g","kk","n","d","tt","r","m","b","pp","s","ss","","j","jj","ch","k","t","p","h"];
+  var V = ["a","ae","ya","yae","eo","e","yeo","ye","o","wa","wae","oe","yo","u","wo","we","wi","yu","eu","ui","i"];
+  var F = ["","k","k","k","n","n","n","t","l","k","m","l","l","l","p","l","m","p","p","t","t","ng","t","t","k","t","p","t"];
+  var out = "", prevF = -1;
+  for (var i = 0; i < str.length; i++) {
+    var c = str.charCodeAt(i) - 0xAC00;
+    if (c < 0 || c > 11171) { out += str[i]; prevF = -1; continue; }
+    var ini = Math.floor(c / 588), med = Math.floor((c % 588) / 28), fin = c % 28;
+    var on = I[ini];
+    if (ini === 5) on = (prevF === 8) ? "l" : "r";
+    if (prevF === -1 && ini === 5) on = "r";
+    if (ini === 11 && prevF > 0) { var lf = F[prevF], vv = { k: "g", t: "d", p: "b" }[lf]; if (vv) out = out.slice(0, -1) + vv; }
+    out += on + V[med] + F[fin];
+    prevF = fin;
+  }
+  out = out.replace(/(^|\s)([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
+  return out;
 }
 function km(a, b) {
   var R = 6371, dLat = (b[0] - a[0]) * Math.PI / 180, dLng = (b[1] - a[1]) * Math.PI / 180;
