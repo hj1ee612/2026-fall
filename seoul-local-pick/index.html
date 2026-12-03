@@ -283,7 +283,14 @@ var AREAS = [
   { id: "noryang", ko: "노량진", en: "Noryangjin", kl: "노량진",          el: "Noryangjin" },
   { id: "yeouido", ko: "여의도", en: "Yeouido",   kl: "여의도",           el: "Yeouido" },
   { id: "itaewon", ko: "이태원·한남", en: "Itaewon", kl: "이태원·한남",    el: "Itaewon, Hannam" },
-  { id: "gangnam", ko: "강남",   en: "Gangnam",   kl: "강남·신사·압구정", el: "Gangnam, Sinsa, Apgujeong" }
+  { id: "gangnam", ko: "신사·압구정", en: "Sinsa·Apgujeong", kl: "강남·신사·압구정", el: "Gangnam, Sinsa, Apgujeong" },
+  { id: "gnstn",   ko: "강남역·역삼", en: "Gangnam Stn", kl: "강남역·역삼", el: "Gangnam Station, Yeoksam" },
+  { id: "jamsil",  ko: "잠실·송파", en: "Jamsil",    kl: "잠실·송파",        el: "Jamsil, Songpa" },
+  { id: "konkuk",  ko: "건대",   en: "Konkuk Univ.", kl: "건대입구",       el: "Konkuk University" },
+  { id: "sinchon", ko: "신촌·이대", en: "Sinchon",   kl: "신촌·이대",        el: "Sinchon, Ewha" },
+  { id: "hyehwa",  ko: "혜화·대학로", en: "Hyehwa",  kl: "혜화·대학로",      el: "Hyehwa, Daehak-ro" },
+  { id: "yongsan", ko: "용산",   en: "Yongsan",   kl: "용산",             el: "Yongsan" },
+  { id: "ydp",     ko: "영등포", en: "Yeongdeungpo", kl: "영등포",        el: "Yeongdeungpo" }
 ];
 
 /* Map view per neighborhood: center [lat, lng], zoom, and where its bubble sits on the overview. */
@@ -299,7 +306,14 @@ var VIEW = {
   noryang: { c: [37.5133, 126.9420], z: 6,   b: [37.5133, 126.9420] },
   yeouido: { c: [37.5260, 126.9250], z: 6,   b: [37.5260, 126.9250] },
   itaewon: { c: [37.5370, 126.9990], z: 5,   b: [37.5345, 126.9990] },
-  gangnam: { c: [37.5150, 127.0350], z: 2.5, b: [37.5150, 127.0350] }
+  gangnam: { c: [37.5150, 127.0350], z: 2.5, b: [37.5150, 127.0350] },
+  gnstn:   { c: [37.4990, 127.0300], z: 4,   b: [37.4990, 127.0300] },
+  jamsil:  { c: [37.5110, 127.0980], z: 3.5, b: [37.5110, 127.0980] },
+  konkuk:  { c: [37.5405, 127.0700], z: 4,   b: [37.5405, 127.0700] },
+  sinchon: { c: [37.5585, 126.9380], z: 4,   b: [37.5585, 126.9380] },
+  hyehwa:  { c: [37.5820, 127.0020], z: 4,   b: [37.5820, 127.0020] },
+  yongsan: { c: [37.5300, 126.9650], z: 4,   b: [37.5300, 126.9650] },
+  ydp:     { c: [37.5160, 126.9070], z: 4,   b: [37.5160, 126.9070] }
 };
 
 var RIVER = [[37.5625,126.8850],[37.5535,126.8977],[37.5445,126.9016],[37.5415,126.9140],[37.5395,126.9360],[37.5385,126.9450],[37.5300,126.9500],[37.5175,126.9590],[37.5122,126.9808],[37.5130,126.9960],[37.5250,127.0130],[37.5300,127.0230],[37.5338,127.0365],[37.5300,127.0500],[37.5270,127.0640],[37.5225,127.0780],[37.5170,127.0950]];
@@ -861,7 +875,10 @@ function render() {
   areaWrap.hidden = !isGeo();
   if (isGeo()) {
     document.getElementById("area-sel").innerHTML = AREAS.filter(function (a) {
-      return a.id === "all" || a.id === state.area || DATA.some(function (i) { return i.cat === state.cat && i.area === a.id && (state.cat !== "eat" || state.food === "all" || i.f === state.food); });
+      if (a.id === "all" || a.id === state.area || DATA.some(function (i) { return i.cat === state.cat && i.area === a.id && (state.cat !== "eat" || state.food === "all" || i.f === state.food); })) return true;
+      if (state.cat === "eat" && state.food !== "all") return false;
+      var tr = TOUR[tourKey()], c = VIEW[a.id] && VIEW[a.id].c;
+      return !!(c && Array.isArray(tr) && tr.some(function (r) { return km(c, r.p) < 1.6; }));
     }).map(function (a) {
       return "<option value=\"" + a.id + "\"" + (state.area === a.id ? " selected" : "") + ">📍 " + esc(a.id === "all" ? (state.lang === "ko" ? "전체 동네" : "All areas") : a[state.lang]) + "</option>";
     }).join("");
