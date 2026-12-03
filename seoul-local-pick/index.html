@@ -135,6 +135,17 @@ h3{margin:6px 0 6px;font-size:19px;line-height:1.35;font-weight:800;letter-spaci
 .tcard .dist{font-size:12px;font-weight:700;color:var(--c-do)}
 .tcard .openrow{margin-top:8px}
 .tcard .gbtn{min-height:34px;padding:0 14px;font-size:13px}
+.countline{margin:2px 4px 0;font-size:14px;color:var(--muted)}
+.countline b{font-family:var(--f-latin);font-size:20px;color:var(--ink)}
+.badge{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;margin-bottom:2px}
+.badge.lp{background:linear-gradient(120deg,#6A4CF0,#E8708A);color:#fff}
+.badge.tp{background:rgba(27,31,59,.07);color:var(--muted)}
+.thumbn{flex:none;width:92px;height:92px;border-radius:14px;border:0;display:grid;place-items:center;font-family:var(--f-latin);font-weight:700;font-size:34px;color:#fff;background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.55),rgba(255,255,255,0) 45%),var(--cc)}
+.tcard.local .tline{display:flex;align-items:center;gap:8px}
+.tcard.local .tline .save{margin:-10px -8px -10px auto}
+.tcard .memo{margin:6px 0 0;font-size:12.5px;color:var(--c-do);font-weight:600}
+.tcard.sel{box-shadow:0 0 0 2.5px var(--cc),var(--shadow)}
+.tcard .openrow .alt{font-size:12.5px}
 .morebtn{border:0;border-radius:999px;min-height:46px;font-weight:700;background:var(--ink);color:#FBF8F6;font-size:15px}
 .tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:656px;z-index:20;display:flex;justify-content:space-around;align-items:stretch;padding:6px;border-radius:26px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(27,31,59,.16)}
 .tab{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:20px;font-size:11px;font-weight:700;color:#8A8EA6;min-height:56px;white-space:nowrap}
@@ -184,7 +195,7 @@ var UI = {
     sub: "서울의 맛집, 할 것, 편의점과 올리브영 추천을 지도에서 찾아보세요.",
     cats: { eat: "맛집", do: "할 것", shop: "쇼핑", cvs: "편의점", oy: "올리브영", rank: "랭킹", saved: "저장" },
     titles: { eat: "한국인이 진짜 가는 맛집", do: "한국인이 진짜 노는 곳", shop: "한국인이 진짜 가는 쇼핑", cvs: "한국인이 편의점에서 사는 것", oy: "한국인이 올리브영에서 사는 것", rank: "출처 있는 랭킹", saved: "내가 저장한 곳" },
-    tabs: { eat: "맛집", do: "할 것", shop: "쇼핑", cvs: "편의점", oy: "올리브영", rank: "랭킹" }, areaLab: "동네", foodLab: "음식 종류", near: "내 주변", nearOn: "내 주변 순", tourH: "관광공사 공식 데이터", tourSub: "한국관광공사가 공개한 서울 장소예요. 로컬 큐레이션이 아니라 공식 관광 정보예요.", more: "더 보기", away: "떨어짐", locFail: "위치를 가져오지 못했어요. 브라우저의 위치 권한을 확인해 주세요.", tourSrc: "출처: 한국관광공사 TourAPI",
+    tabs: { eat: "맛집", do: "할 것", shop: "쇼핑", cvs: "편의점", oy: "올리브영", rank: "랭킹" }, areaLab: "동네", foodLab: "음식 종류", near: "내 주변", nearOn: "내 주변 순", tourH: "관광공사 공식 데이터", tourSub: "한국관광공사가 공개한 서울 장소예요. 로컬 큐레이션이 아니라 공식 관광 정보예요.", more: "더 보기", away: "떨어짐", locFail: "위치를 가져오지 못했어요. 브라우저의 위치 권한을 확인해 주세요.", tourSrc: "출처: 로컬픽 큐레이션, 한국관광공사 TourAPI", total: "곳", lpBadge: "로컬픽 추천", tpBadge: "관광공사",
     pv: "사진·후기 보기", pvc: "닫기", foodAll: "전체 음식", src: "출처", asof: "기준", kRank: "순위", kList: "선정 목록 (순위 아님)", noRank: "공식 순위를 찾지 못했어요", fnote: "음식 종류를 고르면 해당하는 곳만 보여요.",
     notes: {
       eat: "지도의 번호와 아래 카드의 번호가 같아요. 동네 원을 누르면 확대돼요.",
@@ -206,7 +217,7 @@ var UI = {
     sub: "Find Seoul eats, things to do, and convenience-store and Olive Young picks on the map.",
     cats: { eat: "Eat", do: "Do", shop: "Shop", cvs: "Convenience", oy: "Olive Young", rank: "Rankings", saved: "Saved" },
     titles: { eat: "Where Koreans actually eat", do: "Where Koreans actually hang out", shop: "Where Koreans actually shop", cvs: "What Koreans buy at convenience stores", oy: "What Koreans buy at Olive Young", rank: "Rankings with sources", saved: "Your saved places" },
-    tabs: { eat: "Eat", do: "Do", shop: "Shop", cvs: "Store", oy: "Olive Y.", rank: "Ranks" }, areaLab: "Neighborhood", foodLab: "Food type", near: "Near me", nearOn: "Nearest first", tourH: "Official tourism data", tourSub: "Seoul places published by the Korea Tourism Organization. Official tourism info, not local curation.", more: "Show more", away: "away", locFail: "Could not get your location. Check the browser location permission.", tourSrc: "Source: Korea Tourism Organization TourAPI",
+    tabs: { eat: "Eat", do: "Do", shop: "Shop", cvs: "Store", oy: "Olive Y.", rank: "Ranks" }, areaLab: "Neighborhood", foodLab: "Food type", near: "Near me", nearOn: "Nearest first", tourH: "Official tourism data", tourSub: "Seoul places published by the Korea Tourism Organization. Official tourism info, not local curation.", more: "Show more", away: "away", locFail: "Could not get your location. Check the browser location permission.", tourSrc: "Sources: Local Pick curation, Korea Tourism Organization TourAPI", total: "places", lpBadge: "Local Pick", tpBadge: "Tourism Org",
     pv: "Photos & reviews", pvc: "Close", foodAll: "All food", src: "Source", asof: "As of", kRank: "Ranking", kList: "Curated list (not a ranking)", noRank: "No official ranking found", fnote: "Pick a food type to filter.",
     notes: {
       eat: "Pin numbers match the card numbers below. Tap a neighborhood circle to zoom in.",
@@ -656,12 +667,12 @@ function tourHTML(L, rows) {
   if (!rows.length) return "";
   var ko = state.lang === "ko";
   var shown = rows.slice(0, state.more);
-  var h = "<div class=\"tourh\"><h2>" + esc(L.tourH) + " · " + rows.length.toLocaleString() + "</h2><p>" + esc(L.tourSub) + "</p></div>";
+  var h = "";
   h += shown.map(function (r) {
     var q = encodeURIComponent(r.n + " " + (ko ? "서울" : "Seoul"));
     var img = r.img ? "<img loading=\"lazy\" src=\"" + esc(r.img) + "\" alt=\"\">" : "<div class=\"noimg\"></div>";
     var dist = (state.me && r._d != null) ? "<span class=\"dist\">📍 " + fmtDist(r._d) + " " + esc(L.away) + "</span>" : "";
-    return "<article class=\"tcard\" style=\"--cc:" + catColor(state.cat) + "\">" + img + "<div class=\"tb\">" + dist +
+    return "<article class=\"tcard\" style=\"--cc:" + catColor(state.cat) + "\">" + img + "<div class=\"tb\"><span class=\"badge tp\">" + esc(L.tpBadge) + "</span>" + dist +
       "<h3>" + esc(r.n) + "</h3><p class=\"ad\">" + esc(r.a) + "</p>" +
       "<div class=\"openrow\"><a class=\"gbtn\" href=\"https://www.google.com/maps/search/?api=1&amp;query=" + q + "\" target=\"_blank\" rel=\"noopener\">" + esc(L.openGoogle) + "</a>" +
       "<a class=\"alt\" href=\"https://map.naver.com/p/search/" + encodeURIComponent(r.n) + "\" target=\"_blank\" rel=\"noopener\">" + esc(L.naver) + "</a></div></div></article>";
@@ -739,22 +750,25 @@ function render() {
     return;
   }
   var tail = state.cat === "eat" ? ctCard(state.lang === "ko") : "";
-  list.innerHTML = items.map(function (i, idx) {
+  var countLine = isGeo() && state.cat !== "saved" ? "<p class=\"countline\"><b>" + (items.length + TL.length).toLocaleString() + "</b> " + esc(L.total) + "</p>" : "";
+  list.innerHTML = countLine + items.map(function (i, idx) {
     var t = i[state.lang];
     var isSaved = state.saved.indexOf(i.id) > -1;
     var geo = i.cat === "eat" || i.cat === "do" || i.cat === "shop";
-    var tag = geo ? areaOf(i.area)[state.lang === "ko" ? "kl" : "el"] : t[1];
-    var num = (geo && state.cat !== "saved") ? "<span class=\"n\">" + (idx + 1) + "</span>" : "";
-    var loc = (geo && state.cat !== "saved") ? "<button type=\"button\" class=\"loc\" data-loc=\"" + i.id + "\">" + esc(L.showmap) + "</button>" : "";
-    var links = geo ? linkRow(i, L) : "";
+    var heart = "<button type=\"button\" class=\"save\" data-id=\"" + i.id + "\" aria-pressed=\"" + isSaved + "\" aria-label=\"" + esc(isSaved ? L.unsave : L.save) + "\">" +
+      "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7.5-4.6-9.6-9.2C1 8.6 2.9 5 6.3 5c2 0 3.6 1.1 4.4 2.6.3.5.3.5.6 0C12.1 6.1 13.7 5 15.7 5c3.4 0 5.3 3.6 3.9 6.8C19.5 16.4 12 21 12 21z\" stroke-linejoin=\"round\"/></svg></button>";
+    if (geo) {
+      var area = areaOf(i.area)[state.lang === "ko" ? "kl" : "el"];
+      var numb = state.cat !== "saved" ? "<button type=\"button\" class=\"thumbn\" data-loc=\"" + i.id + "\" aria-label=\"" + esc(L.showmap) + "\">" + (idx + 1) + "</button>" : "<div class=\"thumbn\">♥</div>";
+      return "<article class=\"tcard local" + (i.id === state.sel ? " sel" : "") + "\" id=\"card-" + i.id + "\" style=\"--cc:" + catColor(i.cat) + "\">" + numb +
+        "<div class=\"tb\"><div class=\"tline\"><span class=\"badge lp\">" + esc(L.lpBadge) + "</span><span class=\"ad\">" + esc(area) + "</span>" + heart + "</div>" +
+        "<h3>" + esc(t[0]) + "</h3><p class=\"ad\">" + esc(t[2]) + "</p><p class=\"memo\">💡 " + esc(t[3]) + "</p>" + linkRow(i, L) + "</div></article>";
+    }
     return "<article class=\"card" + (i.id === state.sel ? " sel" : "") + "\" id=\"card-" + i.id + "\" style=\"--cc:" + catColor(i.cat) + "\">" +
-      "<div class=\"card-top\"><div class=\"lead\">" + num + "<span class=\"tag\">" + esc(tag) + "</span></div>" +
-      "<div class=\"acts\">" + loc +
-      "<button type=\"button\" class=\"save\" data-id=\"" + i.id + "\" aria-pressed=\"" + isSaved + "\" aria-label=\"" + esc(isSaved ? L.unsave : L.save) + "\">" +
-      "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7.5-4.6-9.6-9.2C1 8.6 2.9 5 6.3 5c2 0 3.6 1.1 4.4 2.6.3.5.3.5.6 0C12.1 6.1 13.7 5 15.7 5c3.4 0 5.3 3.6 3.9 6.8C19.5 16.4 12 21 12 21z\" stroke-linejoin=\"round\"/></svg></button></div></div>" +
+      "<div class=\"card-top\"><div class=\"lead\"><span class=\"tag\">" + esc(t[1]) + "</span></div><div class=\"acts\">" + heart + "</div></div>" +
       "<h3>" + esc(t[0]) + "</h3>" +
       "<p class=\"desc\">" + esc(t[2]) + "</p>" +
-      "<p class=\"tip\"><b>" + esc(L.memo) + "</b>" + esc(t[3]) + "</p>" + links +
+      "<p class=\"tip\"><b>" + esc(L.memo) + "</b>" + esc(t[3]) + "</p>" +
       "</article>";
   }).join("") + tourHTML(L, TL) + tail;
 }
