@@ -673,7 +673,7 @@ function tourKey(cat) { return state.lang + "_" + (cat || state.cat); }
 var CIMG = null;
 function loadCImg() {
   if (CIMG) return; CIMG = {};
-  fetch("data/curated_img.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (m) { CIMG = m; render(); }).catch(function () {});
+  Promise.all(["data/curated_img.json", "data/gallery_img.json"].map(function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }); })).then(function (m) { var g = m[1] || {}; CIMG = m[0] || {}; Object.keys(g).forEach(function (k) { if (!CIMG[k]) CIMG[k] = g[k]; }); render(); });
 }
 function loadTour(cat) {
   cat = cat || state.cat;

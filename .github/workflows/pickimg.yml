@@ -13,7 +13,13 @@ jobs:
           python-version: "3.12"
       - name: Wikimedia Commons photos (hand-checked list)
         run: python seoul-local-pick/scripts/fetch_pick_img.py
+      - name: Tourism photo gallery for places without photos
+        continue-on-error: true
+        env:
+          TOURAPI_KEY: ${{ secrets.TOURAPI_KEY }}
+        run: python seoul-local-pick/scripts/fetch_gallery_img.py
       - name: Naver shopping product images
+        continue-on-error: true
         env:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
@@ -23,6 +29,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add seoul-local-pick/data/pick_img.json seoul-local-pick/data/pick_naver.json 2>/dev/null || true
+          git add seoul-local-pick/data/*.json
           git diff --cached --quiet || git commit -m "인기템 사진 갱신"
           git pull --rebase && git push
