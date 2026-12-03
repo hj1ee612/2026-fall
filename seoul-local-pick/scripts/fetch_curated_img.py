@@ -48,7 +48,7 @@ for pid, ko, en in pairs:
             if not img or not addr.startswith("서울") or str(it.get("contenttypeid")) == "32":
                 continue
             # strict match: the keyword sits inside a title that is not much longer than it
-            if nk in nt and len(nt) <= len(nk) + 4:
+            if (nt.startswith(nk) or nt.endswith(nk)) and len(nt) <= len(nk) + 4:
                 found = ("https://" + img[7:]) if img.startswith("http://") else img
                 print(pid, ko, "->", it.get("title")); break
         if found: break
