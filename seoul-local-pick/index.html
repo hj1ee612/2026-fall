@@ -144,6 +144,7 @@ h3{margin:6px 0 6px;font-size:19px;line-height:1.35;font-weight:800;letter-spaci
 .tcard.local .tline{display:flex;align-items:center;gap:8px}
 .tcard.local .tline .save{margin:-10px -8px -10px auto}
 .tcard .memo{margin:6px 0 0;font-size:12.5px;color:var(--c-do);font-weight:600}
+.tcard{cursor:pointer}
 .tcard.sel{box-shadow:0 0 0 2.5px var(--cc),var(--shadow)}
 .tcard .openrow .alt{font-size:12.5px}
 .legend{position:absolute;left:10px;top:10px;z-index:5;display:flex;gap:10px;background:rgba(255,255,255,.92);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;box-shadow:var(--shadow)}
@@ -895,7 +896,15 @@ function drawGoogle(items) {
     GM.markers.push(new google.maps.Marker({ map: GM.map, position: { lat: state.me[0], lng: state.me[1] }, zIndex: 2001,
       icon: { path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: "#2F6BFF", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 3 } }));
   }
-  if (sel) { GM.map.panTo(sel); return; }
+  if (state.tsel && !sel) {
+    var tr = (TOUR[tourKey()] || []).filter ? (TOUR[tourKey()] || []).filter(function (r) { return r.id === state.tsel; })[0] : null;
+    if (tr) {
+      sel = { lat: tr.p[0], lng: tr.p[1] };
+      GM.markers.push(new google.maps.Marker({ map: GM.map, position: sel, zIndex: 999, title: tr.n,
+        icon: { path: google.maps.SymbolPath.CIRCLE, scale: 12, fillColor: GCOL[state.cat] || "#6A4CF0", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2 } }));
+    }
+  }
+  if (sel) { GM.map.panTo(sel); if (GM.map.getZoom() < 15) GM.map.setZoom(16); return; }
   if (GM.multi) { if (!GM.multi.length) { GM.map.setCenter({ lat: state.me[0], lng: state.me[1] }); GM.map.setZoom(15); return; } GM.map.fitBounds(b, 40); google.maps.event.addListenerOnce(GM.map, "idle", function () { if (GM.map.getZoom() > 17) GM.map.setZoom(17); }); return; }
   if (items.length === 1 && !(GM.tour || []).length) { GM.map.setCenter({ lat: items[0].p[0], lng: items[0].p[1] }); GM.map.setZoom(15); }
   else if (items.length || (GM.tour || []).length) {
@@ -929,7 +938,7 @@ function selectItem(id, from) {
   state.sel = id; state.tsel = null;
   render();
   if (from === "pin") scrollToEl("card-" + id, "center");
-  else scrollToEl("mapbox", "start");
+  else scrollToEl("mapbox", "center");
 }
 
 function setLang(l) {
@@ -941,6 +950,13 @@ function setLang(l) {
 }
 
 document.addEventListener("click", function (e) {
+  var card = e.target.closest("article.tcard");
+  if (card && !e.target.closest("a, button, iframe")) {
+    var cid = card.id || "";
+    if (cid.indexOf("card-t") === 0) { state.tsel = cid.slice(6); state.sel = null; render(); scrollToEl("mapbox", "center"); }
+    else if (cid.indexOf("card-") === 0) { state.tsel = null; selectItem(cid.slice(5), "card"); }
+    return;
+  }
   var pn = e.target.closest("[data-pin]");
   if (pn) { selectItem(pn.getAttribute("data-pin"), "pin"); return; }
   var bb = e.target.closest("[data-bubble]");
