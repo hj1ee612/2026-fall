@@ -882,7 +882,7 @@ function render() {
   loadTour(); loadCImg();
   if (state.me) { loadTour("eat"); loadTour("do"); loadTour("shop"); }
   var TL = isGeo() ? tourList() : [];
-  GM.tour = TL.slice(0, state.more);
+  GM.tour = TL;
   GM.multi = null;
   if (state.me && isGeo()) {
     GM.multi = [];
@@ -1066,15 +1066,23 @@ function drawGoogle(items) {
     if (!state.me || km(state.me, it.p) < 2) b.extend(pos);
     if (on) sel = pos;
   });
+  var tkey = state.cat + "|" + state.food + "|" + state.area + "|" + state.lang + "|" + (GM.tour || []).length;
+  if (GM.tkey !== tkey) {
+    (GM.tmarks || []).forEach(function (m) { m.setMap(null); });
+    GM.tmarks = []; GM.tkey = tkey;
+    (GM.tour || []).forEach(function (r) {
+      var mk = new google.maps.Marker({ map: GM.map, position: { lat: r.p[0], lng: r.p[1] }, zIndex: 1, title: r.n,
+        icon: { path: google.maps.SymbolPath.CIRCLE, scale: 5, fillColor: GCOL[state.cat] || "#6A4CF0", fillOpacity: .75, strokeColor: "#fff", strokeWeight: 1 } });
+      mk.addListener("click", function () { focusPlace(state.cat, "t", r.id); });
+      GM.tmarks.push(mk);
+    });
+  }
   (GM.tour || []).forEach(function (r) {
-    var on = r.id === state.tsel;
-    var mk = new google.maps.Marker({ map: GM.map, position: { lat: r.p[0], lng: r.p[1] }, zIndex: on ? 999 : 1, title: r.n,
-      icon: { path: google.maps.SymbolPath.CIRCLE, scale: on ? 11 : 7, fillColor: GCOL[state.cat] || "#6A4CF0", fillOpacity: on ? 1 : .7, strokeColor: "#fff", strokeWeight: 1.5 } });
-    mk.addListener("click", function () { focusPlace(state.cat, "t", r.id); });
-    if (on) sel = { lat: r.p[0], lng: r.p[1] };
-    GM.markers.push(mk);
-    if ((state.me && r._d != null && r._d < 2) || (!state.me && state.area !== "all")) b.extend({ lat: r.p[0], lng: r.p[1] });
+    if (r.id === state.tsel) sel = { lat: r.p[0], lng: r.p[1] };
+    if ((state.me && r._d != null && r._d < 2) || !state.me) b.extend({ lat: r.p[0], lng: r.p[1] });
   });
+  if (sel && state.tsel) GM.markers.push(new google.maps.Marker({ map: GM.map, position: sel, zIndex: 999, title: "",
+    icon: { path: google.maps.SymbolPath.CIRCLE, scale: 11, fillColor: GCOL[state.cat] || "#6A4CF0", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2 } }));
   if (state.me) {
     b.extend({ lat: state.me[0], lng: state.me[1] });
     GM.markers.push(new google.maps.Marker({ map: GM.map, position: { lat: state.me[0], lng: state.me[1] }, zIndex: 2000, title: state.lang === "ko" ? "내 위치" : "You are here",
