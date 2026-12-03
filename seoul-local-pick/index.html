@@ -151,6 +151,7 @@ h3{margin:6px 0 6px;font-size:19px;line-height:1.35;font-weight:800;letter-spaci
 .pcard.src{box-shadow:0 0 0 1.5px rgba(214,122,30,.45),var(--shadow)}
 .pthumb{flex:none;width:78px;height:78px;border-radius:16px;background:linear-gradient(135deg,#FFE9D6,#FFE6EC);display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:inherit}
 .pthumb{overflow:hidden}.pthumb img{width:100%;height:100%;object-fit:cover}
+.pcredits{margin:14px 4px 4px;font-size:11.5px;color:#9a9aa8}.pcredits summary{cursor:pointer;font-weight:700}.pcredits ul{padding-left:16px;margin:6px 0}.pcredits a{color:inherit}
 .pcred{margin:2px 0 0;font-size:10.5px;color:#9a9aa8}.pcred a{color:inherit}
 .pthumb .em{font-size:34px;line-height:1}
 .pthumb .ph{font-size:10.5px;font-weight:700;margin-top:4px;color:var(--c-pick)}
@@ -228,7 +229,7 @@ var UI = {
       eat: "🧭 내 주변을 누르면 내 위치가 지도에 파란 점으로 표시되고, 가까운 곳부터 보여줘요.",
       do: "🧭 내 주변을 누르면 내 위치가 지도에 파란 점으로 표시되고, 가까운 곳부터 보여줘요.",
       shop: "한국 사람들이 실제로 구경하러 가는 백화점, 쇼룸 거리, 시장이에요. 순위가 아니라 직접 고른 목록이고, 가게 정보는 지도 링크에서 확인하세요.",
-      pick: "가게마다 50개씩 모았어요. 사진은 자유 이용 라이선스 사진(위키미디어 공용)이 있는 제품만 넣고 촬영자를 표시했어요. 위쪽 📊 표시는 공식 발표·판매 데이터로 순위나 상을 받은 제품이고 출처를 달았어요. 그 아래는 한국인이 오래 꾸준히 사는 제품을 로컬픽이 고른 목록이에요(순위 아님). 사진은 각 카드의 ‘사진 보기’로 열려요. 매장마다 재고가 달라요.",
+      pick: "가게마다 50개씩 모았어요. 위쪽 📊 표시는 공식 발표·판매 데이터로 순위나 상을 받은 제품이고 출처를 달았어요. 그 아래는 한국인이 오래 꾸준히 사는 제품을 로컬픽이 고른 목록이에요(순위 아님). 사진은 각 카드의 ‘사진 보기’로 열려요. 매장마다 재고가 달라요.",
       cvs: "순위가 아니라 한국인이 자주 사는 조합을 고른 목록이에요. 편의점은 서울 어디에나 있어서 지도 없이 보여드려요. 매장마다 판매 여부가 달라요.",
       oy: "순위가 아니라 꾸준히 사랑받는 제품을 고른 목록이에요. 지도의 점은 큰 매장이 모여 있는 동네예요. 여권이 있으면 바로 면세를 받을 수 있는 매장이 많으니 조건은 매장에서 확인하세요. 실시간 순위는 올리브영 앱의 랭킹 메뉴에서 볼 수 있어요.",
       rank: "출처와 기준일이 있는 자료만 모았어요. 실시간 순위가 아니라 발표된 시점의 결과예요.",
@@ -252,7 +253,7 @@ var UI = {
       eat: "Tap 🧭 Near me to see your location as a blue dot on the map, with the closest places first.",
       do: "Tap 🧭 Near me to see your location as a blue dot on the map, with the closest places first.",
       shop: "Department stores, showroom streets and markets where Koreans actually browse. A hand-picked list, not a ranking. Use the map links for shop details.",
-      pick: "50 items per store. Photos are shown only where a freely licensed photo exists on Wikimedia Commons, credited on the card. Items marked 📊 ranked or won awards in official announcements or sales data, with the source shown. The rest are long-time favorites picked by Local Pick (not a ranking). Tap ‘See photos’ on any card. Stock varies by store.",
+      pick: "50 items per store. Items marked 📊 ranked or won awards in official announcements or sales data, with the source shown. The rest are long-time favorites picked by Local Pick (not a ranking). Tap ‘See photos’ on any card. Stock varies by store.",
       cvs: "Not a ranking. These are combinations Koreans buy often. Convenience stores are everywhere in Seoul, so there is no map. Stock varies by store.",
       oy: "Not a ranking. These are long-time favorites. Dots on the map show neighborhoods with big stores. Many stores give an instant tax refund if you show your passport; check the conditions in store. Live rankings are in the Olive Young app's ranking menu.",
       rank: "Only published data with a source and date. These are snapshots, not live rankings.",
@@ -849,7 +850,8 @@ function storeLinksHTML(k, ko) {
 }
 var STORE_IC = { oy: "💄", daiso: "🧺", cvs: "🏪", mart: "🛒", fashion: "👟" };
 var PIMG = null;
-function loadPImg() { if (PIMG) return; PIMG = {}; fetch("data/pick_img.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { PIMG = j || {}; if (state.cat === "pick") render(); }).catch(function () {}); }
+var PNAV = {};
+function loadPImg() { if (PIMG) return; PIMG = {}; fetch("data/pick_naver.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { PNAV = j || {}; if (state.cat === "pick") render(); }).catch(function () {}); fetch("data/pick_img.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { PIMG = j || {}; if (state.cat === "pick") render(); }).catch(function () {}); }
 function renderPicks(L) {
   var ko = state.lang === "ko";
   document.getElementById("mapwrap").hidden = true;
@@ -869,8 +871,8 @@ function renderPicks(L) {
     var img = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(r[4].replace(/\s*\(.*\)$/, ""));
     var shop = ko ? "https://search.shopping.naver.com/search/all?query=" + encodeURIComponent(q) : "https://www.google.com/search?q=" + encodeURIComponent(q + (state.store === "oy" ? " Olive Young" : ""));
     var s = r[6] ? PICK_SRC[r[6]] : null;
-    var pi = PIMG && PIMG[r[0] + "|" + r[4]];
-    var credit = pi ? "<p class=\"pcred\">📷 <a href=\"" + esc(pi.u) + "\" target=\"_blank\" rel=\"noopener\">" + esc(pi.a) + " · " + esc(pi.l) + "</a> (Wikimedia Commons)</p>" : "";
+    var pk = r[0] + "|" + r[4], pi = PNAV[pk] || (PIMG && PIMG[pk]);
+    var credit = "";
     var src = s ? "<p class=\"psrc\">📊 " + esc(ko ? r[7] : r[8]) + " · <a href=\"" + esc(s[2]) + "\" target=\"_blank\" rel=\"noopener\">" + esc(ko ? s[0] : s[1]) + "</a></p>"
                 : "<p class=\"psrc cur\">" + esc(L.pk.cur) + "</p>";
     var sep = (!r[6] && idx > 0 && rows[idx - 1][6]) ? "<p class=\"psep\">" + esc(L.pk.cur) + "</p>" : "";
@@ -878,7 +880,9 @@ function renderPicks(L) {
       "<div class=\"pb\"><span class=\"ptag\">" + esc(ko ? r[1] : r[2]) + "</span><h3>" + esc(name) + "</h3>" + src + credit +
       "<p class=\"plinks\"><a href=\"" + esc(img) + "\" target=\"_blank\" rel=\"noopener\">" + esc(L.pk.photo) + "</a><a href=\"" + esc(shop) + "\" target=\"_blank\" rel=\"noopener\">" + esc(L.pk.shop) + "</a></p></div></article>";
   }).join("");
-  document.getElementById("list").innerHTML = chips + shopRow + head + html;
+  var cr = rows.filter(function (r) { var k = r[0] + "|" + r[4]; return !PNAV[k] && PIMG && PIMG[k]; }).map(function (r) { var c = PIMG[r[0] + "|" + r[4]]; return "<li>" + esc(ko ? r[4] : r[5]) + ": <a href=\"" + esc(c.u) + "\" target=\"_blank\" rel=\"noopener\">" + esc(c.a) + "</a> · " + esc(c.l) + "</li>"; }).join("");
+  var foot = "<details class=\"pcredits\"><summary>" + (ko ? "사진 출처" : "Photo credits") + "</summary><p>" + (ko ? "상품 이미지: 네이버 쇼핑 검색 API" : "Product images: Naver Shopping Search API") + "</p>" + (cr ? "<ul>" + cr + "</ul>" : "") + "</details>";
+  document.getElementById("list").innerHTML = chips + shopRow + head + html + foot;
 }
 
 function ctCard(ko) {
