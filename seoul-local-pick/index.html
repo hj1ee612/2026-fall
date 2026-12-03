@@ -548,7 +548,7 @@ function gpPump() {
         .then(function (r) { return r.json(); })
         .then(function (d) {
           var pl = d && d.places && d.places[0];
-          if (!pl || (p && pl.location && km(p, [pl.location.latitude, pl.location.longitude]) > 0.6)) { GP[k] = "x"; return; }
+          if (!pl || (pl.userRatingCount || 0) < 20 || (p && pl.location && km(p, [pl.location.latitude, pl.location.longitude]) > 0.6)) { GP[k] = "x"; return; }
           GP[k] = { r: pl.rating, c: pl.userRatingCount, o: pl.currentOpeningHours ? pl.currentOpeningHours.openNow : null,
             ph: pl.photos && pl.photos[0] ? "https://places.googleapis.com/v1/" + pl.photos[0].name + "/media?maxWidthPx=400&key=" + PLACES_KEY : null };
           gpPaint(k);
