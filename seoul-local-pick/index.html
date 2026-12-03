@@ -903,7 +903,7 @@ function renderRanks(L) {
       "<p class=\"desc\">" + esc(ko ? r.n : r.nen) + "</p><ol class=\"rk\" style=\"list-style:none\">" + rows + "</ol>" +
       "<p class=\"src\">" + esc(L.src) + ": <a href=\"" + r.url + "\" target=\"_blank\" rel=\"noopener\">" + esc(ko ? r.src : r.sen) + "</a></p></article>";
   }).join("");
-  var oy = ko ? "올리브영·다이소·편의점·과자·무신사의 수상·판매 순위는 ‘인기템’ 탭에 출처와 함께 모았어요. 실시간 순위와 주문은 아래 공식몰에서 할 수 있어요." : "Awards and sales rankings for Olive Young, Daiso, convenience stores and snacks are in the Top picks tab, with sources. Live rankings are in each store's app.";
+  var oy = ko ? "올리브영·다이소·편의점·과자·무신사의 수상·판매 순위는 ‘인기템’ 탭에 출처와 함께 모았어요. 실시간 순위와 주문은 아래 공식몰에서 할 수 있어요." : "Awards and sales rankings for Olive Young, Daiso, convenience stores, snacks and Musinsa are in the Top picks tab, with sources. Live rankings and ordering are on the official stores below.";
   html += "<article class=\"card\" style=\"--cc:" + catColor("pick") + "\"><h3>" + (ko ? "공식 쇼핑몰 바로가기" : "Official online stores") + "</h3><p class=\"desc\">" + esc(oy) + "</p>" +
     ["oy", "daiso", "cvs", "mart", "fashion"].map(function (k) { return "<p class=\"slab\">" + STORE_IC[k] + " " + esc(L.stores[k]) + "</p><div class=\"openrow\">" + storeLinksHTML(k, ko) + "</div>"; }).join("") + "</article>";
   html += ctCard(ko);
