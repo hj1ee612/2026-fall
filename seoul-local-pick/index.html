@@ -746,6 +746,7 @@ function loadCImg() {
   fetch("data/blog_count.json").then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { BLOG = j || {}; }).catch(function () {});
   Promise.all(["data/curated_img.json", "data/gallery_img.json"].map(function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }); })).then(function (m) { var g = m[1] || {}; CIMG = m[0] || {}; Object.keys(g).forEach(function (k) { if (!CIMG[k]) CIMG[k] = g[k]; }); render(); });
 }
+var DIMGP = null;
 function loadTour(cat) {
   cat = cat || state.cat;
   var k = tourKey(cat);
@@ -756,9 +757,12 @@ function loadTour(cat) {
   /* The English TourAPI has far fewer places than the Korean one, so in English we add the
      Korean-only places too, with a romanized name, skipping any within 40 m of an English entry. */
   if (state.lang === "en") jobs.push(get("data/ko_" + cat + ".json"));
+  jobs.push(DIMGP || (DIMGP = get("data/detail_img.json").then(function (j) { return j && !Array.isArray(j) ? j : {}; })));
   Promise.all(jobs).then(function (res) {
-    var rows = res[0] || [];
-    if (res[1]) {
+    var dimg = res[res.length - 1] || {};
+    var rows = (res[0] || []).map(function (r) { if (!r.img && dimg[r.id]) { var o = {}; for (var x in r) o[x] = r[x]; o.img = dimg[r.id]; return o; } return r; });
+    if (res.length > 2) res[1] = res[1].map(function (r) { if (!r.img && dimg[r.id]) { var o = {}; for (var x in r) o[x] = r[x]; o.img = dimg[r.id]; return o; } return r; });
+    if (res.length > 2) {
       var extra = res[1].filter(function (r) { return !rows.some(function (e) { return km(e.p, r.p) < 0.04; }); })
         .map(function (r) { var o = {}; for (var x in r) o[x] = r[x]; o.n = romanize(r.n) + " (" + r.n + ")"; return o; });
       rows = rows.concat(extra);

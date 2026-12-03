@@ -13,6 +13,11 @@ jobs:
           python-version: "3.12"
       - name: Wikimedia Commons photos (hand-checked list)
         run: python seoul-local-pick/scripts/fetch_pick_img.py
+      - name: TourAPI extra photos for places without a main photo
+        continue-on-error: true
+        env:
+          TOURAPI_KEY: ${{ secrets.TOURAPI_KEY }}
+        run: python seoul-local-pick/scripts/fetch_detail_img.py
       - name: Tourism photo gallery for places without photos
         continue-on-error: true
         env:
