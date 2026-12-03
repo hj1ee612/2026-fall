@@ -975,7 +975,7 @@ function render() {
 
   var note = document.getElementById("note");
   note.style.setProperty("--cc", catColor(state.cat));
-  note.textContent = L.notes[state.cat];
+  note.textContent = L.notes[state.cat]; note.hidden = false;
 
   var list = document.getElementById("list");
   if (!items.length) {
@@ -1035,7 +1035,7 @@ function renderPicks(L) {
   document.getElementById("mapwrap").hidden = true;
   var note = document.getElementById("note");
   note.style.setProperty("--cc", catColor("pick"));
-  note.textContent = L.notes.pick;
+  note.textContent = ""; note.hidden = true;
   loadPImg();
   var rows = PICKS.filter(function (r) { return r[0] === state.store; });
   var chips = "<div class=\"stores\">" + ["oy", "daiso", "cvs", "mart", "fashion"].map(function (k) {
@@ -1056,7 +1056,7 @@ function renderPicks(L) {
     var sep = (!r[6] && idx > 0 && rows[idx - 1][6]) ? "<p class=\"psep\">" + esc(L.pk.cur) + "</p>" : "";
     return sep + "<article class=\"pcard" + (s ? " src" : "") + "\"><a class=\"pthumb\" href=\"" + esc(img) + "\" target=\"_blank\" rel=\"noopener\" aria-label=\"" + esc(L.pk.photo + ": " + name) + "\">" + (pi ? "<img loading=\"lazy\" src=\"" + esc(pi.t) + "\" alt=\"\">" : "<span class=\"em\">" + r[3] + "</span><span class=\"ph\">📷 " + esc(L.pk.tapPhoto) + "</span>") + "</a>" +
       "<div class=\"pb\"><span class=\"ptag\">" + esc(ko ? r[1] : r[2]) + "</span><h3>" + esc(name) + "</h3>" + src + credit +
-      "<p class=\"plinks\"><a href=\"" + esc(img) + "\" target=\"_blank\" rel=\"noopener\">" + esc(L.pk.photo) + "</a><a href=\"" + esc(shop) + "\" target=\"_blank\" rel=\"noopener\">" + esc(L.pk.shop) + "</a></p></div></article>";
+      "<p class=\"plinks\"><a href=\"" + esc(img) + "\" target=\"_blank\" rel=\"noopener\">" + esc(L.pk.photo) + "</a><a href=\"" + esc(shop) + "\" target=\"_blank\" rel=\"noopener\">" + esc(L.pk.shop) + "</a>" + (state.store === "fashion" ? "<a href=\"https://www.musinsa.com/search/goods?keyword=" + encodeURIComponent(r[4].replace(/\s*\(.*\)$/, "")) + "\" target=\"_blank\" rel=\"noopener\">" + (ko ? "무신사" : "MUSINSA") + "</a>" : "") + "</p></div></article>";
   }).join("");
   var cr = rows.filter(function (r) { var k = r[0] + "|" + r[4]; return !PNAV[k] && PIMG && PIMG[k]; }).map(function (r) { var c = PIMG[r[0] + "|" + r[4]]; return "<li>" + esc(ko ? r[4] : r[5]) + ": <a href=\"" + esc(c.u) + "\" target=\"_blank\" rel=\"noopener\">" + esc(c.a) + "</a> · " + esc(c.l) + "</li>"; }).join("");
   var foot = "<details class=\"pcredits\"><summary>" + (ko ? "사진 출처" : "Photo credits") + "</summary><p>" + (ko ? "상품 이미지: 네이버 이미지 검색 (NAVER API HUB)" : "Product images: Naver Image Search (NAVER API HUB)") + "</p>" + (cr ? "<ul>" + cr + "</ul>" : "") + "</details>";
@@ -1073,7 +1073,7 @@ function renderRanks(L) {
   document.getElementById("mapwrap").hidden = true;
   var note = document.getElementById("note");
   note.style.setProperty("--cc", catColor("rank"));
-  note.textContent = L.notes.rank;
+  note.textContent = L.notes.rank; note.hidden = false;
   var ko = state.lang === "ko";
   var html = RANKS.map(function (r) {
     var rows = r.items.map(function (it, idx) {
