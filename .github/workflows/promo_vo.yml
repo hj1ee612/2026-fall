@@ -12,10 +12,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install edge-tts
-      - run: python seoul-local-pick/promo/make_vo.py && python seoul-local-pick/promo/samples.py
+      - run: python seoul-local-pick/promo/make_vo.py lines6.json vo6 ko-KR-InJoonNeural +10%
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add seoul-local-pick/promo/vo seoul-local-pick/promo/samples
+          git add seoul-local-pick/promo/vo6
           git diff --cached --quiet || git commit -m "프로모 영상 내레이션 생성"
           git pull --rebase && git push
