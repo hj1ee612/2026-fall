@@ -18,12 +18,12 @@ jobs:
         env:
           TOURAPI_KEY: ${{ secrets.TOURAPI_KEY }}
         run: python seoul-local-pick/scripts/fetch_gallery_img.py
-      - name: Naver shopping product images
+      - name: Naver API HUB (product images, blog counts)
         continue-on-error: true
         env:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
-        run: python seoul-local-pick/scripts/fetch_naver_img.py
+        run: python seoul-local-pick/scripts/fetch_naver.py
       - name: Commit data
         if: always()
         run: |

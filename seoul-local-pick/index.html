@@ -165,6 +165,7 @@ h3{margin:6px 0 6px;font-size:19px;line-height:1.35;font-weight:800;letter-spaci
 .plinks a{color:var(--c-pick);text-decoration:none}
 .storelinks{margin:0 2px 12px;flex-wrap:wrap}.slab{margin:12px 0 4px;font-size:13px;font-weight:800}
 .psep{margin:16px 4px 8px;font-size:13px;font-weight:800;color:var(--muted)}
+.gblog{margin:0 0 4px;font-size:12.5px;font-weight:700}.gblog a{color:#03A94D;text-decoration:none}
 .grate{margin:2px 0 3px;font-size:12.5px;color:var(--ink,#1B1F3B)}.grate:empty{display:none}.grate b{color:#E8A400}.gopen{color:#169C79;font-weight:700}.gclosed{color:#C0392B;font-weight:700}.gsrc{font-size:10.5px;color:#9a9aa8}
 .tcard{cursor:pointer}
 .tcard.sel{box-shadow:0 0 0 2.5px var(--cc),var(--shadow)}
@@ -511,7 +512,7 @@ var AREA_GQ = { seongsu: "Seongsu-dong, Seoul", hongdae: "Hongdae, Seoul", eulji
 var GMAPS_KEY = "AIzaSyB6mKfIyD_7bH-B-Bo5thV4AInFGk-rfxI";
 /* Places API (New) key, used only for live rating / open-now / photo lookups. Results are not stored. */
 var PLACES_KEY = "AIzaSyAMyRO2Fs60zKV0kxbAvxHqdET54rsLmTw";
-var GP = {}, GPQ = [], GPRUN = 0;
+var GP = {}, GPQ = [], GPRUN = 0, BLOG = {};
 function gpKey(k) { return GP[k]; }
 function gpLine(k) {
   var g = GP[k], ko = state.lang === "ko";
@@ -731,6 +732,7 @@ function tourKey(cat) { return state.lang + "_" + (cat || state.cat); }
 var CIMG = null;
 function loadCImg() {
   if (CIMG) return; CIMG = {};
+  fetch("data/blog_count.json").then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { BLOG = j || {}; }).catch(function () {});
   Promise.all(["data/curated_img.json", "data/gallery_img.json"].map(function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }); })).then(function (m) { var g = m[1] || {}; CIMG = m[0] || {}; Object.keys(g).forEach(function (k) { if (!CIMG[k]) CIMG[k] = g[k]; }); render(); });
 }
 function loadTour(cat) {
@@ -915,7 +917,7 @@ function render() {
       var dd = (state.me && i._d != null) ? "<span class=\"dist\">📍 " + fmtDist(i._d) + "</span>" : "";
       return "<article class=\"tcard local" + (i.id === state.sel ? " sel" : "") + "\" id=\"card-" + i.id + "\" style=\"--cc:" + catColor(i.cat) + "\">" + numb +
         "<div class=\"tb\"><div class=\"tline\"><span class=\"badge lp\">" + esc(L.lpBadge) + "</span><span class=\"ad\">" + esc(area) + "</span>" + dd + heart + "</div>" +
-        "<h3>" + esc(t[0]) + "</h3><p class=\"grate\" data-gp=\"" + i.id + "\" data-gp-th=\"th-" + i.id + "\" data-gp-q=\"" + esc((QUERY[i.id] ? QUERY[i.id][0] : i.ko[0]) + " 서울") + "\" data-gp-p=\"" + i.p.join(",") + "\">" + gpLine(i.id) + "</p><p class=\"ad\">" + esc(t[2]) + "</p><p class=\"memo\">💡 " + esc(t[3]) + "</p>" + linkRow(i, L) + "</div></article>";
+        "<h3>" + esc(t[0]) + "</h3><p class=\"grate\" data-gp=\"" + i.id + "\" data-gp-th=\"th-" + i.id + "\" data-gp-q=\"" + esc((QUERY[i.id] ? QUERY[i.id][0] : i.ko[0]) + " 서울") + "\" data-gp-p=\"" + i.p.join(",") + "\">" + gpLine(i.id) + "</p>" + (BLOG[i.id] ? "<p class=\"gblog\"><a href=\"https://search.naver.com/search.naver?ssc=tab.blog.all&query=" + encodeURIComponent(QUERY[i.id] ? QUERY[i.id][0] : i.ko[0]) + "\" target=\"_blank\" rel=\"noopener\">📝 " + (state.lang === "ko" ? "네이버 블로그 후기 " + BLOG[i.id].toLocaleString() + "건" : BLOG[i.id].toLocaleString() + " Naver blog posts") + "</a></p>" : "") + "<p class=\"ad\">" + esc(t[2]) + "</p><p class=\"memo\">💡 " + esc(t[3]) + "</p>" + linkRow(i, L) + "</div></article>";
     }
     return "<article class=\"card" + (i.id === state.sel ? " sel" : "") + "\" id=\"card-" + i.id + "\" style=\"--cc:" + catColor(i.cat) + "\">" +
       "<div class=\"card-top\"><div class=\"lead\"><span class=\"tag\">" + esc(t[1]) + "</span></div><div class=\"acts\">" + heart + "</div></div>" +
@@ -972,7 +974,7 @@ function renderPicks(L) {
       "<p class=\"plinks\"><a href=\"" + esc(img) + "\" target=\"_blank\" rel=\"noopener\">" + esc(L.pk.photo) + "</a><a href=\"" + esc(shop) + "\" target=\"_blank\" rel=\"noopener\">" + esc(L.pk.shop) + "</a></p></div></article>";
   }).join("");
   var cr = rows.filter(function (r) { var k = r[0] + "|" + r[4]; return !PNAV[k] && PIMG && PIMG[k]; }).map(function (r) { var c = PIMG[r[0] + "|" + r[4]]; return "<li>" + esc(ko ? r[4] : r[5]) + ": <a href=\"" + esc(c.u) + "\" target=\"_blank\" rel=\"noopener\">" + esc(c.a) + "</a> · " + esc(c.l) + "</li>"; }).join("");
-  var foot = "<details class=\"pcredits\"><summary>" + (ko ? "사진 출처" : "Photo credits") + "</summary><p>" + (ko ? "상품 이미지: 네이버 쇼핑 검색 API" : "Product images: Naver Shopping Search API") + "</p>" + (cr ? "<ul>" + cr + "</ul>" : "") + "</details>";
+  var foot = "<details class=\"pcredits\"><summary>" + (ko ? "사진 출처" : "Photo credits") + "</summary><p>" + (ko ? "상품 이미지: 네이버 이미지 검색 (NAVER API HUB)" : "Product images: Naver Image Search (NAVER API HUB)") + "</p>" + (cr ? "<ul>" + cr + "</ul>" : "") + "</details>";
   document.getElementById("list").innerHTML = chips + shopRow + head + html + foot;
 }
 
