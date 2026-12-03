@@ -140,7 +140,7 @@ h3{margin:6px 0 6px;font-size:19px;line-height:1.35;font-weight:800;letter-spaci
 .badge{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;margin-bottom:2px}
 .badge.lp{background:linear-gradient(120deg,#6A4CF0,#E8708A);color:#fff}
 .badge.tp{background:rgba(27,31,59,.07);color:var(--muted)}
-.thumbn{flex:none;width:92px;height:92px;border-radius:14px;border:0;display:grid;place-items:center;font-family:var(--f-latin);font-weight:700;font-size:34px;color:#fff;background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.55),rgba(255,255,255,0) 45%),var(--cc)}
+.thumbn{flex:none;width:92px;height:92px;border-radius:14px;border:0;display:grid;place-items:center;font-size:44px;color:#fff;background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.55),rgba(255,255,255,0) 45%),var(--cc)}
 .tcard.local .tline{display:flex;align-items:center;gap:8px}
 .tcard.local .tline .save{margin:-10px -8px -10px auto}
 .tcard .memo{margin:6px 0 0;font-size:12.5px;color:var(--c-do);font-weight:600}
@@ -198,8 +198,8 @@ var UI = {
     tabs: { eat: "맛집", do: "할 것", shop: "쇼핑", cvs: "편의점", oy: "올리브영", rank: "랭킹" }, areaLab: "동네", foodLab: "음식 종류", near: "내 주변", nearOn: "내 주변 순", tourH: "관광공사 공식 데이터", tourSub: "한국관광공사가 공개한 서울 장소예요. 로컬 큐레이션이 아니라 공식 관광 정보예요.", more: "더 보기", away: "떨어짐", locFail: "위치를 가져오지 못했어요. 브라우저의 위치 권한을 확인해 주세요.", tourSrc: "출처: 로컬픽 큐레이션, 한국관광공사 TourAPI", total: "곳", lpBadge: "로컬픽 추천", tpBadge: "관광공사",
     pv: "사진·후기 보기", pvc: "닫기", foodAll: "전체 음식", src: "출처", asof: "기준", kRank: "순위", kList: "선정 목록 (순위 아님)", noRank: "공식 순위를 찾지 못했어요", fnote: "음식 종류를 고르면 해당하는 곳만 보여요.",
     notes: {
-      eat: "지도의 번호와 아래 카드의 번호가 같아요. 동네 원을 누르면 확대돼요.",
-      do: "지도의 번호와 아래 카드의 번호가 같아요. 동네 원을 누르면 확대돼요.",
+      eat: "🧭 내 주변을 누르면 내 위치가 지도에 파란 점으로 표시되고, 가까운 곳부터 보여줘요.",
+      do: "🧭 내 주변을 누르면 내 위치가 지도에 파란 점으로 표시되고, 가까운 곳부터 보여줘요.",
       shop: "한국 사람들이 실제로 구경하러 가는 백화점, 쇼룸 거리, 시장이에요. 순위가 아니라 직접 고른 목록이고, 가게 정보는 지도 링크에서 확인하세요.",
       cvs: "순위가 아니라 한국인이 자주 사는 조합을 고른 목록이에요. 편의점은 서울 어디에나 있어서 지도 없이 보여드려요. 매장마다 판매 여부가 달라요.",
       oy: "순위가 아니라 꾸준히 사랑받는 제품을 고른 목록이에요. 지도의 점은 큰 매장이 모여 있는 동네예요. 여권이 있으면 바로 면세를 받을 수 있는 매장이 많으니 조건은 매장에서 확인하세요. 실시간 순위는 올리브영 앱의 랭킹 메뉴에서 볼 수 있어요.",
@@ -220,8 +220,8 @@ var UI = {
     tabs: { eat: "Eat", do: "Do", shop: "Shop", cvs: "Store", oy: "Olive Y.", rank: "Ranks" }, areaLab: "Neighborhood", foodLab: "Food type", near: "Near me", nearOn: "Nearest first", tourH: "Official tourism data", tourSub: "Seoul places published by the Korea Tourism Organization. Official tourism info, not local curation.", more: "Show more", away: "away", locFail: "Could not get your location. Check the browser location permission.", tourSrc: "Sources: Local Pick curation, Korea Tourism Organization TourAPI", total: "places", lpBadge: "Local Pick", tpBadge: "Tourism Org",
     pv: "Photos & reviews", pvc: "Close", foodAll: "All food", src: "Source", asof: "As of", kRank: "Ranking", kList: "Curated list (not a ranking)", noRank: "No official ranking found", fnote: "Pick a food type to filter.",
     notes: {
-      eat: "Pin numbers match the card numbers below. Tap a neighborhood circle to zoom in.",
-      do: "Pin numbers match the card numbers below. Tap a neighborhood circle to zoom in.",
+      eat: "Tap 🧭 Near me to see your location as a blue dot on the map, with the closest places first.",
+      do: "Tap 🧭 Near me to see your location as a blue dot on the map, with the closest places first.",
       shop: "Department stores, showroom streets and markets where Koreans actually browse. A hand-picked list, not a ranking. Use the map links for shop details.",
       cvs: "Not a ranking. These are combinations Koreans buy often. Convenience stores are everywhere in Seoul, so there is no map. Stock varies by store.",
       oy: "Not a ranking. These are long-time favorites. Dots on the map show neighborhoods with big stores. Many stores give an instant tax refund if you show your passport; check the conditions in store. Live rankings are in the Olive Young app's ranking menu.",
@@ -623,12 +623,16 @@ function mapHTML(items) {
     var order = items.map(function (i, idx) { return { i: i, n: idx + 1 }; });
     order.sort(function (a, b) { return (a.i.id === state.sel) - (b.i.id === state.sel); });
     order.forEach(function (o) {
-      var p = proj(o.i.p[0], o.i.p[1]), sel = o.i.id === state.sel, r = (sel ? 15 : 12) * k;
+      var p = proj(o.i.p[0], o.i.p[1]), sel = o.i.id === state.sel, r = (sel ? 11 : 8) * k;
       s += "<g class=\"pin\" data-pin=\"" + o.i.id + "\" tabindex=\"0\" role=\"button\" aria-label=\"" + esc(o.n + ". " + o.i[state.lang][0]) + "\" transform=\"translate(" + n1(p[0]) + " " + n1(p[1]) + ")\">" +
         (sel ? "<circle class=\"ring\" r=\"" + n1(r + 4 * k) + "\" style=\"stroke-width:" + n1(2.5 * k) + "\"/>" : "") +
         "<circle class=\"dot\" r=\"" + n1(r) + "\" style=\"fill:" + catColor(o.i.cat) + ";stroke-width:" + n1(2 * k) + "\"/>" +
-        "<text class=\"pnum\" y=\"" + n1(4.5 * k) + "\" text-anchor=\"middle\" style=\"font-size:" + n1(13 * k) + "px\">" + o.n + "</text></g>";
+        "</g>";
     });
+  }
+  if (state.me && isGeo()) {
+    var mp = proj(state.me[0], state.me[1]);
+    s += "<g class=\"me\" transform=\"translate(" + n1(mp[0]) + " " + n1(mp[1]) + ")\"><circle r=\"" + n1(16 * k) + "\" style=\"fill:rgba(47,107,255,.18)\"/><circle r=\"" + n1(7 * k) + "\" style=\"fill:#2F6BFF;stroke:#fff;stroke-width:" + n1(2.5 * k) + "\"/></g>";
   }
   return s + "</svg>";
 }
@@ -672,7 +676,7 @@ function tourHTML(L, rows) {
     var q = encodeURIComponent(r.n + " " + (ko ? "서울" : "Seoul"));
     var img = r.img ? "<img loading=\"lazy\" src=\"" + esc(r.img) + "\" alt=\"\">" : "<div class=\"noimg\"></div>";
     var dist = (state.me && r._d != null) ? "<span class=\"dist\">📍 " + fmtDist(r._d) + " " + esc(L.away) + "</span>" : "";
-    return "<article class=\"tcard\" style=\"--cc:" + catColor(state.cat) + "\">" + img + "<div class=\"tb\"><span class=\"badge tp\">" + esc(L.tpBadge) + "</span>" + dist +
+    return "<article class=\"tcard\" style=\"--cc:" + catColor(state.cat) + "\">" + img + "<div class=\"tb\">" + dist +
       "<h3>" + esc(r.n) + "</h3><p class=\"ad\">" + esc(r.a) + "</p>" +
       "<div class=\"openrow\"><a class=\"gbtn\" href=\"https://www.google.com/maps/search/?api=1&amp;query=" + q + "\" target=\"_blank\" rel=\"noopener\">" + esc(L.openGoogle) + "</a>" +
       "<a class=\"alt\" href=\"https://map.naver.com/p/search/" + encodeURIComponent(r.n) + "\" target=\"_blank\" rel=\"noopener\">" + esc(L.naver) + "</a></div></div></article>";
@@ -750,6 +754,9 @@ function render() {
     return;
   }
   var tail = state.cat === "eat" ? ctCard(state.lang === "ko") : "";
+  if (state.me && isGeo()) {
+    items = items.map(function (i) { i._d = km(state.me, i.p); return i; }).sort(function (a, b) { return a._d - b._d; });
+  }
   var countLine = isGeo() && state.cat !== "saved" ? "<p class=\"countline\"><b>" + (items.length + TL.length).toLocaleString() + "</b> " + esc(L.total) + "</p>" : "";
   list.innerHTML = countLine + items.map(function (i, idx) {
     var t = i[state.lang];
@@ -759,9 +766,12 @@ function render() {
       "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7.5-4.6-9.6-9.2C1 8.6 2.9 5 6.3 5c2 0 3.6 1.1 4.4 2.6.3.5.3.5.6 0C12.1 6.1 13.7 5 15.7 5c3.4 0 5.3 3.6 3.9 6.8C19.5 16.4 12 21 12 21z\" stroke-linejoin=\"round\"/></svg></button>";
     if (geo) {
       var area = areaOf(i.area)[state.lang === "ko" ? "kl" : "el"];
-      var numb = state.cat !== "saved" ? "<button type=\"button\" class=\"thumbn\" data-loc=\"" + i.id + "\" aria-label=\"" + esc(L.showmap) + "\">" + (idx + 1) + "</button>" : "<div class=\"thumbn\">♥</div>";
+      var EMO = { chicken: "🍗", meat: "🥩", soup: "🍲", noodle: "🍜", snack: "🍢", seafood: "🦐", market: "🧺", cafe: "☕", drink: "🍺" };
+      var emo = i.cat === "eat" ? (EMO[i.f] || "🍽️") : i.cat === "do" ? "🎤" : "🛍️";
+      var numb = "<button type=\"button\" class=\"thumbn\" data-loc=\"" + i.id + "\" aria-label=\"" + esc(L.showmap) + "\">" + emo + "</button>";
+      var dd = (state.me && i._d != null) ? "<span class=\"dist\">📍 " + fmtDist(i._d) + "</span>" : "";
       return "<article class=\"tcard local" + (i.id === state.sel ? " sel" : "") + "\" id=\"card-" + i.id + "\" style=\"--cc:" + catColor(i.cat) + "\">" + numb +
-        "<div class=\"tb\"><div class=\"tline\"><span class=\"badge lp\">" + esc(L.lpBadge) + "</span><span class=\"ad\">" + esc(area) + "</span>" + heart + "</div>" +
+        "<div class=\"tb\"><div class=\"tline\"><span class=\"badge lp\">" + esc(L.lpBadge) + "</span><span class=\"ad\">" + esc(area) + "</span>" + dd + heart + "</div>" +
         "<h3>" + esc(t[0]) + "</h3><p class=\"ad\">" + esc(t[2]) + "</p><p class=\"memo\">💡 " + esc(t[3]) + "</p>" + linkRow(i, L) + "</div></article>";
     }
     return "<article class=\"card" + (i.id === state.sel ? " sel" : "") + "\" id=\"card-" + i.id + "\" style=\"--cc:" + catColor(i.cat) + "\">" +
@@ -825,20 +835,25 @@ function drawGoogle(items) {
   items.forEach(function (it, idx) {
     var pos = { lat: it.p[0], lng: it.p[1] }, on = it.id === state.sel;
     var mk = new google.maps.Marker({ map: GM.map, position: pos, zIndex: on ? 999 : idx,
-      icon: { path: google.maps.SymbolPath.CIRCLE, scale: on ? 17 : 13, fillColor: GCOL[it.cat] || "#D83A2E", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2 },
-      label: { text: String(idx + 1), color: "#fff", fontWeight: "700", fontSize: "13px" } });
+      icon: { path: google.maps.SymbolPath.CIRCLE, scale: on ? 12 : 9, fillColor: GCOL[it.cat] || "#D83A2E", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2 } });
     mk.addListener("click", function () { selectItem(it.id, "pin"); });
     GM.markers.push(mk);
-    b.extend(pos);
+    if (!state.me || km(state.me, it.p) < 2) b.extend(pos);
     if (on) sel = pos;
   });
   (GM.tour || []).forEach(function (r) {
     var mk = new google.maps.Marker({ map: GM.map, position: { lat: r.p[0], lng: r.p[1] }, zIndex: 1, title: r.n,
       icon: { path: google.maps.SymbolPath.CIRCLE, scale: 6, fillColor: GCOL[state.cat] || "#6A4CF0", fillOpacity: .55, strokeColor: "#fff", strokeWeight: 1.5 } });
     GM.markers.push(mk);
-    if (state.me || state.area !== "all") b.extend({ lat: r.p[0], lng: r.p[1] });
+    if ((state.me && r._d != null && r._d < 2) || (!state.me && state.area !== "all")) b.extend({ lat: r.p[0], lng: r.p[1] });
   });
-  if (state.me) b.extend({ lat: state.me[0], lng: state.me[1] });
+  if (state.me) {
+    b.extend({ lat: state.me[0], lng: state.me[1] });
+    GM.markers.push(new google.maps.Marker({ map: GM.map, position: { lat: state.me[0], lng: state.me[1] }, zIndex: 2000, title: state.lang === "ko" ? "내 위치" : "You are here",
+      icon: { path: google.maps.SymbolPath.CIRCLE, scale: 22, fillColor: "#2F6BFF", fillOpacity: .18, strokeWeight: 0 } }));
+    GM.markers.push(new google.maps.Marker({ map: GM.map, position: { lat: state.me[0], lng: state.me[1] }, zIndex: 2001,
+      icon: { path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: "#2F6BFF", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 3 } }));
+  }
   if (sel) { GM.map.panTo(sel); return; }
   if (items.length === 1 && !(GM.tour || []).length) { GM.map.setCenter({ lat: items[0].p[0], lng: items[0].p[1] }); GM.map.setZoom(15); }
   else if (items.length || (GM.tour || []).length) {
